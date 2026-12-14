@@ -1,0 +1,230 @@
+{
+  "id": "C008",
+  "parent_id": null,
+  "status": "rejected_dev",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Negate the product of cross-sectional ranks of winsorized churn and 20-day log dollar-volume surprise.\"\"\"\n    churn = ops.cs_winsor(ops.safe_div(f.range_hl, ops.abs(f.ret_1d) + 0.001))\n    activity = ops.cs_winsor(ops.log(f.dollar_volume) - ops.log(ops.ts_median(f.dollar_volume, 20)))\n    return -1.0 * ops.cs_rank(churn) * ops.cs_rank(activity)",
+      "formula_explanation": "At each close, compute churn as range_hl divided by abs(ret_1d) + 0.001, and activity surprise as log(dollar_volume) minus the trailing 20-session median dollar volume in log space. Winsorize each measure cross-sectionally at the mean \u00b1 3 standard deviations, rank each cross-sectionally from 0 to 1, and return the negative product of those ranks. Thus jointly high churn and activity receive lower scores.",
+      "normalization_and_missing_rules": "The two inputs are independently cross-sectionally winsorized, then converted to percentile ranks before multiplication. The 0.001 floor is added to the absolute close-to-close return denominator. No missing values are filled; a score is NaN when required current data or the trailing 20-session median is unavailable.",
+      "ok": true,
+      "error_type": null,
+      "failure_class": null,
+      "error": "",
+      "runtime_sec": 2.22,
+      "tokens": [
+        2189,
+        1089
+      ]
+    }
+  ],
+  "detected_issues": [],
+  "sketch": {
+    "id": null,
+    "note": "every sketch of batch 7 was dropped; fell back to one free proposal"
+  },
+  "novelty_check": [
+    {
+      "proposed": "High-Activity Price-Resolution Failure",
+      "result": "novel"
+    }
+  ],
+  "thesis": {
+    "name": "High-Activity Price-Resolution Failure",
+    "thesis": "A session with unusually high trading activity and a wide intraday range but little net close-to-close movement reflects intense disagreement without durable price discovery. When speculative attention fuels that disagreement, demand for volatile, attention-grabbing stocks can temporarily push prices above fundamentals; as that demand fades, these stocks should underperform over the next open-to-open day.",
+    "counterparty_and_limits": "The counterparties are liquidity providers and rational investors taking the other side of attention-driven demand. They may be compensated for absorbing short-lived speculative flows, but cannot eliminate the premium immediately because shorting is risky and costly, especially when prices can move sharply during high-disagreement sessions. The proposed edge is limited to the next day and may be capacity-constrained in the most volatile names.",
+    "direction_statement": "Lower scores for stocks with high abnormal dollar volume and high intraday range relative to their net close-to-close move; higher scores for stocks without that combination. Higher score predicts relative outperformance.",
+    "horizon_days": 1,
+    "stronger_where": "When both abnormal dollar volume and intraday range are elevated while the absolute close-to-close return remains small; the thesis is about active but unresolved trading, not simply high volatility.",
+    "weaker_or_absent_where": "When trading activity is ordinary, the range is narrow, or a large net move indicates that the session resolved in a clear direction. It should also weaken if high activity primarily reflects informed trading rather than speculative disagreement.",
+    "falsified_if": "The high-activity, high-range, low-net-move stocks do not underperform the next day, or any gross effect disappears after realistic turnover costs and is not concentrated in the specified unresolved-session conditions.",
+    "expected_turnover": "high",
+    "cost_sensitivity": "High: the signal is refreshed daily and may concentrate in volatile, expensive-to-trade stocks. Evaluate net performance after the stated 5 bps one-way cost and reject it if the effect does not survive turnover.",
+    "known_effect": "Related to behavioral disagreement and attention-driven overpricing, but this specific interaction is not a claim of a new established effect. It is distinct from directional close-location pressure: it uses high activity and range paired with little net price resolution, without assigning meaning to the direction of the close.",
+    "formula_description": "At each close, compute a churn measure from intraday range_hl divided by a small-floor-adjusted absolute ret_1d, and an activity surprise from log dollar_volume relative to that stock's trailing 20-session median. Assign a lower score to stocks with jointly high cross-sectional ranks of churn and activity surprise (for example, their product); winsorize the inputs and require valid current-day data. Use no future observations.",
+    "features_needed": [
+      "f.range_hl",
+      "f.ret_1d",
+      "f.dollar_volume"
+    ],
+    "revision_of": "",
+    "revision_reason": ""
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "approve",
+    "mechanism_assessment": "The proposed direction is coherent if high activity and large intraday excursions proxy for attention-driven speculative demand that temporarily overprices the stock, followed by demand fading. The features do not directly identify attention or overpricing, so this remains a testable hypothesis rather than a demonstrated mechanism; that limitation does not contradict the stated direction.",
+    "novelty_assessment": "Related to lottery-demand and abnormal-volume reversal ideas in memory, including Intraday-Excursion Lottery Demand, but the joint condition of abnormal activity, wide range, and little net close-to-close movement is a meaningful unresolved-session interaction, not an obvious rewording of directional close-pressure signals.",
+    "feasibility_assessment": "Implementable using only listed features known by the close of t. The trailing 20-session dollar-volume median and current range-to-absolute-return measure use no future data; the small floor handles near-zero returns. Require valid inputs and guard against zero or invalid dollar volume.",
+    "cost_assessment": "High expected turnover and concentration in volatile stocks make the stated 5 bps one-way cost important. This is a backtest concern, not a reason to reject the thesis.",
+    "issues": [
+      "High volume and range are only proxies for attention-driven buying; the proposed features cannot distinguish speculative demand from informed or balanced trading.",
+      "Check that the small-floor choice and winsorization do not make the score dominated by near-zero daily returns."
+    ]
+  },
+  "vet": {
+    "n_nodes": 91,
+    "numeric_constants": 3,
+    "features_used": [
+      "dollar_volume",
+      "range_hl",
+      "ret_1d"
+    ],
+    "ops_used": [
+      "abs",
+      "cs_rank",
+      "cs_winsor",
+      "log",
+      "safe_div",
+      "ts_median"
+    ],
+    "fingerprint": "d3d16b181b4f57c3",
+    "structure_fingerprint": "0098a7255443a5c7"
+  },
+  "validator": {
+    "causality_replay": {
+      "cuts": [
+        "2016-08-09",
+        "2018-05-29",
+        "2020-03-17"
+      ],
+      "mismatches": [],
+      "passed": true
+    },
+    "coverage": 0.999994115916446,
+    "n_valid_scores": 679796,
+    "const_cross_sections_frac": 0.0,
+    "sandbox_runtime_sec": 2.22
+  },
+  "dev": {
+    "metrics": {
+      "split": "dev",
+      "n_days": 1504,
+      "start": "2013-01-02",
+      "end": "2018-12-21",
+      "coverage": 0.9999955673758866,
+      "ic_mean": -0.007616103730478723,
+      "ic_std": 0.08897761216599255,
+      "ic_ir_daily": -0.0855957307133672,
+      "ic_tstat_nw": -3.2023775084502444,
+      "ic_pos_frac": 0.4574468085106383,
+      "ic_by_year": {
+        "2013": -0.011156141174317763,
+        "2014": -0.02090016937095555,
+        "2015": -0.00977382545298919,
+        "2016": -0.0021597953890128622,
+        "2017": -0.0031579944997218133,
+        "2018": 0.0016761917772733777
+      },
+      "ic_years_positive": 1,
+      "ic_years_total": 6,
+      "ic_by_liquidity_tercile": {
+        "low_liq": -0.004238451405157595,
+        "mid_liq": -0.01113925264330978,
+        "high_liq": -0.008725944878277679
+      },
+      "sector_neutral_ic": -0.003904290619879153,
+      "bucket_mean_returns_bps": [
+        6.687,
+        5.862,
+        5.354,
+        4.419,
+        4.124
+      ],
+      "bucket_monotonicity": -0.9999999999999999,
+      "top_minus_bottom_bps": -2.5632253517706864,
+      "gross_sharpe": -1.2013011299423042,
+      "net_sharpe": -7.871396168722702,
+      "base_bps": 5.0,
+      "net_sharpe_by_bps": {
+        "0.0": -1.2013011299423042,
+        "2.5": -4.537846692650625,
+        "5.0": -7.871396168722702,
+        "10.0": -14.524305916214683
+      },
+      "net_sharpe_ci95": [
+        -9.201154168422807,
+        -6.726596143704146
+      ],
+      "mean_daily_turnover": 1.1829321284321332,
+      "ann_gross_return": -0.02682138123352752,
+      "ann_net_return": -0.17587082941597632,
+      "max_drawdown_net": -1.0620926558769626,
+      "beta_to_ew_market": 0.003920795941348556,
+      "corr_to_ew_market": 0.023092064800491998
+    },
+    "dsr": {
+      "dsr": 3.036839325518599e-97,
+      "sr_daily": -0.49585135079302106,
+      "sr0_daily": 0.1607385620778791,
+      "n_trials": 5,
+      "trial_sr_var": 0.01816581625377717
+    },
+    "n_trials_so_far": 5
+  },
+  "gates_dev": {
+    "passed": false,
+    "failed": [
+      "mean_ic>min",
+      "ic_tstat_nw",
+      "net_sharpe>min"
+    ],
+    "checks": {
+      "coverage": {
+        "value": 0.9999955673758866,
+        "threshold": 0.8,
+        "pass": true
+      },
+      "mean_ic>min": {
+        "value": -0.007616103730478723,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "ic_tstat_nw": {
+        "value": -3.2023775084502444,
+        "threshold": 2.5,
+        "pass": false
+      },
+      "net_sharpe>min": {
+        "value": -7.871396168722702,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "mean_daily_turnover": {
+        "value": 1.1829321284321332,
+        "threshold": 1.5,
+        "pass": true
+      },
+      "complexity_nodes": {
+        "value": 91,
+        "threshold": 150,
+        "pass": true
+      }
+    }
+  },
+  "diagnosis": "wrong_sign",
+  "critic_results": {
+    "assessment": "The signal fails the development gates and runs in the opposite direction from the thesis: IC is negative, and bucket returns decline from 6.687 to 4.124 bps across the reported buckets. Gross Sharpe is also negative, so this is not solely a transaction-cost failure. IC is negative in five of six years and the sector-neutral IC remains negative. Turnover is high enough that costs further worsen results.",
+    "diagnosis": "wrong_sign",
+    "thesis_supported": "no",
+    "suspicious_flags": [
+      "Negative IC and bucket-return ordering contradict the predicted underperformance of high-activity, high-range, low-net-move stocks.",
+      "Gross Sharpe is negative, with net Sharpe deteriorating substantially as assumed costs rise.",
+      "Mean daily turnover is high at 1.183."
+    ],
+    "recommendation": "reject",
+    "revision_suggestion": "No thesis-consistent revision is supported by these results; simply inverting the signal would encode the opposite thesis rather than repair this one.",
+    "lesson": "A clear and mostly persistent wrong-sign result is evidence against the stated effect, not a reason to relabel or reverse it. Evaluate gross direction before attributing failure to costs."
+  },
+  "budget_spent": {
+    "tokens": 41094,
+    "tool_calls": 2,
+    "seconds": 168.2
+  }
+}

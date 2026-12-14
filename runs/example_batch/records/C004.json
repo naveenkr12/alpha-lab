@@ -1,0 +1,254 @@
+{
+  "id": "C004",
+  "parent_id": null,
+  "status": "rejected_dev",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank winsorized accepted-gap excursions scaled by the prior session range.\"\"\"\n    hi = ops.delay(f.high, 1)\n    lo = ops.delay(f.low, 1)\n    span = hi - lo\n    up = ops.safe_div(f.open - hi, span).where((f.open > hi) & (f.close > hi), 0)\n    down = ops.safe_div(f.open - lo, span).where((f.open < lo) & (f.close < lo), 0)\n    raw = up + down + (f.open + f.close + hi + lo) * 0\n    return ops.cs_rank(ops.cs_winsor(raw))",
+      "formula_explanation": "Let U = high[t\u22121], L = low[t\u22121], and R = U\u2212L. The raw score is (open[t]\u2212U)/R when open[t] and close[t] are both above U, plus (open[t]\u2212L)/R when open[t] and close[t] are both below L; otherwise the corresponding term is zero. The raw score is winsorized cross-sectionally at 3 standard deviations, then ranked cross-sectionally from 0 to 1. Thus accepted upper gaps score positively and accepted lower gaps negatively before ranking.",
+      "normalization_and_missing_rules": "Excursions are scaled by the prior session's high-low range using safe_div. Daily cross-sectional winsorization and percentile ranking provide the final normalization. If any required current or prior OHLC value is missing, the zero-times term propagates NaN so that the observation does not become a zero-score non-event.",
+      "ok": false,
+      "error_type": "ast_violation",
+      "failure_class": "coding_bug",
+      "error": "Too complex: 166 AST nodes > 150",
+      "runtime_sec": null,
+      "tokens": [
+        2347,
+        2811
+      ]
+    },
+    {
+      "attempt": 2,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank winsorized accepted opening gaps scaled by the prior session range.\"\"\"\n    hi = ops.delay(f.high, 1)\n    lo = ops.delay(f.low, 1)\n    span = hi - lo\n    raw = ops.safe_div((f.open - hi).where((f.open > hi) & (f.close > hi), (f.open - lo).where((f.open < lo) & (f.close < lo), 0)), span)\n    return ops.cs_rank(ops.cs_winsor(raw))",
+      "formula_explanation": "Let U and L be the prior session high and low. The raw score is (open[t] - U) / (U - L) when open[t] and close[t] are both above U; otherwise it is (open[t] - L) / (U - L) when both are below L; otherwise it is zero. The raw cross-section is winsorized with ops.cs_winsor's default k=3, then ranked cross-sectionally with ops.cs_rank. This gives positive scores for accepted upward escapes and negative scores for accepted downward escapes.",
+      "normalization_and_missing_rules": "The excursion is scaled by the prior session's high-low range, then winsorized and converted to a daily cross-sectional percentile rank. The nested where assigns zero to non-events; missing comparisons therefore follow the where fallback. The division uses ops.safe_div.",
+      "ok": true,
+      "error_type": null,
+      "failure_class": null,
+      "error": "",
+      "runtime_sec": 1.17,
+      "tokens": [
+        2525,
+        2337
+      ]
+    }
+  ],
+  "detected_issues": [
+    {
+      "attempt": 1,
+      "class": "coding_bug",
+      "error_type": "ast_violation",
+      "detail": "Too complex: 166 AST nodes > 150"
+    }
+  ],
+  "sketch": {
+    "id": null,
+    "note": "every sketch of batch 4 was dropped; fell back to one free proposal"
+  },
+  "novelty_check": [
+    {
+      "proposed": "Prior-Range Gap Acceptance",
+      "result": "novel"
+    }
+  ],
+  "thesis": {
+    "name": "Prior-Range Gap Acceptance",
+    "thesis": "An overnight opening gap that places a stock beyond the prior session\u2019s entire high-low range is a more informative price-discovery event than an ordinary gap. If the stock also closes beyond the breached range edge, the session has accepted rather than promptly rejected the new price level. Underreaction to overnight information and gradual institutional execution may then produce continued relative performance over the next open-to-open day.",
+    "counterparty_and_limits": "The counterparty is investors who fade apparent overnight overshoots or delay reacting to information incorporated at the open; gradual execution by informed institutions can leave price discovery incomplete. Limits include overnight gap risk, uncertainty about whether a move reflects information or temporary order imbalance, and the difficulty of shorting or holding volatile gap stocks. The conditional setup should occur less often than ordinary gaps, but the signal is intentionally limited to apparent range escapes that survive the session.",
+    "direction_statement": "Score positively when the open gaps above the prior session high and the close remains above that high; score negatively when the open gaps below the prior session low and the close remains below that low. Larger accepted excursions relative to the prior day\u2019s range receive larger absolute scores. Higher scores predict outperformance.",
+    "horizon_days": 1,
+    "stronger_where": "Expected to be strongest for clear opening gaps beyond the prior day\u2019s full range that remain accepted through the close, especially when the gap is large relative to that prior range. It should be most interpretable in liquid stocks with valid OHLC data and ordinary trading conditions.",
+    "weaker_or_absent_where": "Should be weak or absent when the open remains within the prior day\u2019s range, when the close returns inside that range, or when the apparent escape is tiny relative to the prior range. It may also be unreliable around extreme volatility or large transient order imbalances, which OHLCV alone cannot distinguish from information.",
+    "falsified_if": "The accepted-gap score has no positive cross-sectional association with next-day open-to-open returns, or its apparent gross predictability disappears after realistic turnover costs and out-of-sample testing. Consistent reversal after accepted gaps would directly contradict the proposed underreaction mechanism.",
+    "expected_turnover": "high",
+    "cost_sensitivity": "High: the signal is event-driven and can change sharply from day to day. Evaluate net results after the specified 5 bps one-way cost, including turnover; do not assume the conditionality alone makes trading cheap.",
+    "known_effect": "Related to familiar gap-and-go, breakout, and post-event underreaction effects; this is not a claimed discovery. The proposed distinction is requiring the opening price to escape the entire prior-session range and the close to remain beyond the breached edge, rather than using an unconditional gap or generic close pressure.",
+    "formula_description": "For each stock on day t, let U be the prior session high and L the prior session low. If open[t] > U and close[t] > U, assign a positive score proportional to (open[t] - U) / (U - L). If open[t] < L and close[t] < L, assign a negative score proportional to (L - open[t]) / (U - L). Otherwise assign zero. Winsorize extreme values and cross-sectionally rank the resulting scores each day. Use only data available by close t.",
+    "features_needed": [
+      "f.open",
+      "f.high",
+      "f.low",
+      "f.close"
+    ],
+    "revision_of": "None",
+    "revision_reason": "New candidate; not a revision. It is a conditional range-escape acceptance hypothesis, not an unconditional overnight-gap or intraday-pressure signal."
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "approve",
+    "mechanism_assessment": "The direction is consistent with the stated mechanism: if an information-driven gap is not rejected during the session, delayed reactions or gradual informed execution could support further relative gains (and losses for downside breaks). OHLCV cannot establish that a gap is information-driven, so this remains a testable hypothesis rather than a demonstrated mechanism.",
+    "novelty_assessment": "Gap continuation and breakout effects are well represented in memory, and this belongs to the crowded overnight/gap family. Requiring an open beyond the prior full range and a close still beyond that edge is a substantive conditional setup, however, not an obvious exact duplicate of the listed unconditional gap or pressure signals.",
+    "feasibility_assessment": "Implementable from prior-day high/low and day-t open/close, all available by close t. The stated score uses no future data and aligns with the open[t+1]-to-open[t+2] label timing.",
+    "cost_assessment": "High turnover and event-driven exposure warrant careful evaluation against the specified 5 bps one-way cost. The sparse conditional setup may also concentrate risk in volatile gap stocks; these are backtest concerns, not thesis defects.",
+    "issues": [
+      "The proposed conditional gap-continuation angle is close to previously explored gap-drift and breakout families, so its distinctiveness is limited; avoid presenting it as a novel general mechanism."
+    ]
+  },
+  "vet": {
+    "n_nodes": 123,
+    "numeric_constants": 3,
+    "features_used": [
+      "close",
+      "high",
+      "low",
+      "open"
+    ],
+    "ops_used": [
+      "cs_rank",
+      "cs_winsor",
+      "delay",
+      "safe_div"
+    ],
+    "fingerprint": "46e46934c34dce9b",
+    "structure_fingerprint": "1052fcf58bb596c5"
+  },
+  "validator": {
+    "causality_replay": {
+      "cuts": [
+        "2016-08-09",
+        "2018-05-29",
+        "2020-03-17"
+      ],
+      "mismatches": [],
+      "passed": true
+    },
+    "coverage": 0.999988231832892,
+    "n_valid_scores": 679792,
+    "const_cross_sections_frac": 0.0,
+    "sandbox_runtime_sec": 1.17
+  },
+  "dev": {
+    "metrics": {
+      "split": "dev",
+      "n_days": 1504,
+      "start": "2013-01-02",
+      "end": "2018-12-21",
+      "coverage": 0.9999867021276596,
+      "ic_mean": -0.00564310358194524,
+      "ic_std": 0.10098049291463297,
+      "ic_ir_daily": -0.05588310592537724,
+      "ic_tstat_nw": -2.01801445958958,
+      "ic_pos_frac": 0.4640957446808511,
+      "ic_by_year": {
+        "2013": -0.005618735443438109,
+        "2014": 0.00010755170908881857,
+        "2015": -0.012677569287321456,
+        "2016": -0.011645572701551704,
+        "2017": -0.005470540353644042,
+        "2018": 0.0016199560501123295
+      },
+      "ic_years_positive": 2,
+      "ic_years_total": 6,
+      "ic_by_liquidity_tercile": {
+        "low_liq": 0.0023879024500718872,
+        "mid_liq": -0.004120142876430928,
+        "high_liq": -0.0118591638854828
+      },
+      "sector_neutral_ic": -0.005789158826250456,
+      "bucket_mean_returns_bps": [
+        3.144,
+        -1.965,
+        6.575,
+        -4.215,
+        0.416
+      ],
+      "bucket_monotonicity": -0.3,
+      "top_minus_bottom_bps": -2.728237951516487,
+      "gross_sharpe": -0.3136891267092036,
+      "net_sharpe": -4.3318316795513665,
+      "base_bps": 5.0,
+      "net_sharpe_by_bps": {
+        "0.0": -0.3136891267092036,
+        "2.5": -2.322121796380196,
+        "5.0": -4.3318316795513665,
+        "10.0": -8.3429714478878
+      },
+      "net_sharpe_ci95": [
+        -5.309890459703965,
+        -3.4060367397566687
+      ],
+      "mean_daily_turnover": 1.5660393389842533,
+      "ann_gross_return": -0.015424695855453637,
+      "ann_net_return": -0.21274565256746955,
+      "max_drawdown_net": -1.2779868160221945,
+      "beta_to_ew_market": -0.03894440198282277,
+      "corr_to_ew_market": -0.10414673907128733
+    },
+    "dsr": {
+      "dsr": 3.0434693254177035e-20,
+      "sr_daily": -0.27287974632105133,
+      "sr0_daily": 0.0,
+      "n_trials": 2,
+      "trial_sr_var": null
+    },
+    "n_trials_so_far": 2
+  },
+  "gates_dev": {
+    "passed": false,
+    "failed": [
+      "mean_ic>min",
+      "ic_tstat_nw",
+      "net_sharpe>min",
+      "mean_daily_turnover"
+    ],
+    "checks": {
+      "coverage": {
+        "value": 0.9999867021276596,
+        "threshold": 0.8,
+        "pass": true
+      },
+      "mean_ic>min": {
+        "value": -0.00564310358194524,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "ic_tstat_nw": {
+        "value": -2.01801445958958,
+        "threshold": 2.5,
+        "pass": false
+      },
+      "net_sharpe>min": {
+        "value": -4.3318316795513665,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "mean_daily_turnover": {
+        "value": 1.5660393389842533,
+        "threshold": 1.5,
+        "pass": false
+      },
+      "complexity_nodes": {
+        "value": 123,
+        "threshold": 150,
+        "pass": true
+      }
+    }
+  },
+  "diagnosis": "wrong_sign",
+  "critic_results": {
+    "assessment": "The accepted-gap score has a negative mean IC (-0.0056) and negative gross Sharpe (-0.31), so the evidence points against the proposed continuation effect rather than merely showing a cost problem. IC is negative in four of six reported years and remains negative after sector neutralization. The bucket returns are non-monotonic. Net Sharpe is substantially worse (-4.33), with turnover also failing its gate. The development gates fail; this is not evidence to retain for validation.",
+    "diagnosis": "wrong_sign",
+    "thesis_supported": "no",
+    "suspicious_flags": [
+      "Negative mean IC and gross Sharpe, indicating the wrong direction before costs.",
+      "IC is negative in four of six reported years, though near zero in 2014 and 2018.",
+      "Net Sharpe is strongly negative and worsens with higher assumed costs.",
+      "Mean daily turnover exceeds its gate threshold.",
+      "Bucket returns are non-monotonic; sector-neutral IC is also negative."
+    ],
+    "recommendation": "reject",
+    "revision_suggestion": "No thesis-consistent revision is supported by these results; simply reversing the signal would change the stated mechanism rather than repair it.",
+    "lesson": "A plausible event definition is not evidence of continuation: accepted gaps show negative or near-zero association in this development sample, and high turnover makes the already-negative performance worse."
+  },
+  "budget_spent": {
+    "tokens": 42153,
+    "tool_calls": 3,
+    "seconds": 183.4
+  }
+}

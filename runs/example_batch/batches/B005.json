@@ -1,0 +1,213 @@
+{
+ "batch": 5,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [
+  {
+   "name": "False-Break Gap Rejection",
+   "family": "other",
+   "mechanism": "An opening gap beyond the prior range that closes back inside it may reveal failed price discovery and trapped auction buyers or sellers; the proposed score favors the failed-break direction. It should be strongest when the gap is large relative to the prior range, absent when the close accepts the gap, and falsified if accepted gaps perform equally or failed breaks do not mean-revert; event risk and short-sale constraints limit arbitrage.",
+   "counterparty": "Auction participants chasing the apparent breakout may be forced to unwind after the close invalidates it, while overnight risk makes the trade costly to arbitrage.",
+   "direction_statement": "Favor stocks whose open was outside the previous high-low range but whose close returned inside it, in the direction of that return into the range.",
+   "features_needed": [
+    "f.open",
+    "f.high",
+    "f.low",
+    "f.close"
+   ],
+   "max_lookback_days": 2,
+   "expected_turnover": "high",
+   "why_new": "Closest to Prior-Range Gap Acceptance, but this scores failed acceptance rather than continuation after an accepted gap; it is also distinct from generic overnight-gap reversal by conditioning on a close-confirmed failed breakout.",
+   "formula": "rank_cs(where(open > prev_high and close < prev_high, close/open - 1, where(open < prev_low and close > prev_low, close/open - 1, 0)))",
+   "n_operations": 4,
+   "id": "B005.S01",
+   "rule_drop": "high expected turnover (cost risk)"
+  },
+  {
+   "name": "Quiet-Open Auction Disagreement",
+   "family": "overnight_gap",
+   "mechanism": "A large opening gap followed by a nearly unchanged close may indicate that auction pricing moved ahead of the slower continuous market, which can continue to incorporate the overnight information. The thesis should be strongest when the gap is large relative to the day\u2019s range, absent when the close reverses the gap, and falsified if quiet-gap days show no next-session continuation; overnight risk and limited ability to trade the opening auction constrain arbitrage.",
+   "counterparty": "Investors trading only during regular hours may update late and supply liquidity to better-informed overnight traders, but cannot cheaply hedge the overnight exposure.",
+   "direction_statement": "Favor the sign of the opening gap when the day\u2019s close remains near its open.",
+   "features_needed": [
+    "f.open",
+    "f.close",
+    "f.overnight_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest to Overnight Gap Drift and Daytime Information Catch-Up, but isolates gaps not validated by a large intraday move rather than assuming generic gap continuation or catch-up.",
+   "formula": "rank_cs(overnight_ret * (1 - abs(intraday_ret) / range_hl))",
+   "n_operations": 3,
+   "id": "B005.S02",
+   "rule_drop": "high expected turnover (cost risk)"
+  }
+ ],
+ "screened": [
+  {
+   "name": "Alternating-Session Inventory Reset",
+   "family": "reversal",
+   "mechanism": "Repeated close-to-close moves that alternate sign can indicate short-lived inventory imbalances being corrected by liquidity providers rather than persistent information. It should be strongest in stocks with frequent reversals but no large cumulative drift, absent during sustained directional repricing, and falsified if alternation does not predict a rebound; inventory risk and daily execution costs limit arbitrage.",
+   "counterparty": "Impatient traders who repeatedly cross the spread in response to each short move pay liquidity providers, who may earn by holding the resulting inventory until the next correction.",
+   "direction_statement": "Favor the opposite of the latest return when recent return signs have alternated unusually often.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 6,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Lagged Multi-Session Relative-Return Reversal, but uses sign alternation as evidence of repeated inventory resets rather than the magnitude of cumulative lagged returns.",
+   "formula": "rank_cs(-ret_1d * mean(sign(ret_1d) != sign(ret_1d.shift(1)), 5))",
+   "n_operations": 3,
+   "id": "B005.S03",
+   "screen": {
+    "novelty": 3,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "keep",
+    "closest_prior_idea": "Lagged Multi-Session Relative-Return Reversal",
+    "reason": "Sign alternation is a distinct conditioning signal for short-term reversal, with a plausible inventory-correction counterparty. Daily reversal may still incur meaningful turnover.",
+    "score": 12.5
+   }
+  },
+  {
+   "name": "Persistent Return With Cooling Range",
+   "family": "momentum",
+   "mechanism": "A multiweek directional move accompanied by shrinking daily ranges may reflect informed investors executing patiently after initial uncertainty has resolved, rather than a one-day pressure shock. It should be strongest when return direction persists as ranges contract, absent when range expands, and falsified if range contraction does not improve continuation; benchmark risk and crowding constrain arbitrage.",
+   "counterparty": "Investors who wait for volatility to settle may enter late and buy from early informed holders, while the slower signal is less vulnerable to daily turnover costs.",
+   "direction_statement": "Favor positive trailing returns when the recent average range is lower than its earlier average.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 40,
+   "expected_turnover": "low",
+   "why_new": "Closest to intermediate-horizon momentum and compressed-range release ideas, but it posits quiet, ongoing information diffusion\u2014not a breakout or a skipped-recent-return effect.",
+   "formula": "rank_cs(sum(ret_1d, 20) * (1 - mean(range_hl, 10) / mean(range_hl.shift(10), 10)))",
+   "n_operations": 4,
+   "id": "B005.S04",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Compressed-Range Directional Release",
+    "reason": "Combining trailing momentum with contracting ranges is too close to prior compressed-range continuation and intermediate-momentum ideas.",
+    "score": 13.0
+   }
+  },
+  {
+   "name": "Range-Expansion Lottery Supply",
+   "family": "low_vol_lottery",
+   "mechanism": "A sharp expansion in intraday range after a calm period may attract lottery-seeking traders who mistake volatility for upside opportunity, leaving the stock temporarily overpriced. It should be strongest after range expansion with no corresponding positive close-to-close return, absent when expansion accompanies persistent gains, and falsified if the conditional underperformance is not present; shorting constraints and event risk limit arbitrage.",
+   "counterparty": "Lottery-demand buyers pay up for exciting, volatile names, while arbitrageurs face potentially large interim losses and restricted short capacity.",
+   "direction_statement": "Underweight range-expansion stocks when their recent return does not confirm positive information.",
+   "features_needed": [
+    "f.range_hl",
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 21,
+   "expected_turnover": "medium",
+   "why_new": "Closest to volatility-targeting deleveraging and lottery-demand ideas, but the mechanism is speculative demand responding to a volatility expansion without return confirmation, not forced risk reduction or maximum-return chasing.",
+   "formula": "rank_cs(-((mean(range_hl, 5) / mean(range_hl.shift(5), 5) - 1) * (1 - sign(sum(ret_1d, 5))))",
+   "n_operations": 4,
+   "id": "B005.S05",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Volatility-Targeting Deleveraging Shock",
+    "reason": "Range expansion without return confirmation is a modest variant of the already crowded volatility/lottery-demand family; the proposed demand mechanism is plausible but not sufficiently distinct.",
+    "score": 11.0
+   }
+  },
+  {
+   "name": "Stable-Impact Liquidity Resilience",
+   "family": "illiquidity",
+   "mechanism": "High dollar turnover achieved without a widening daily range may identify stocks whose liquidity providers can absorb trading demand with little price concession; improved resilience may attract subsequent institutional allocation. It should be strongest when dollar volume is high relative to the stock\u2019s own history and range is stable, absent in low-volume names, and falsified if resilient high-activity stocks do not outperform; capacity is bounded by the liquid large-cap universe.",
+   "counterparty": "Investors demanding immediacy pay for fragile liquidity, while providers in resilient names can intermediate at lower inventory risk; the signal is slower-moving to limit trading costs.",
+   "direction_statement": "Favor stocks with elevated dollar volume but relatively low recent range.",
+   "features_needed": [
+    "f.dollar_volume",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 40,
+   "expected_turnover": "low",
+   "why_new": "Closest to Persistent Amihud Illiquidity Premium and high-volume close-pressure ideas, but rewards demonstrated absorption capacity rather than illiquidity, signed pressure, or a volume expansion alone.",
+   "formula": "rank_cs(mean(dollar_volume, 20) / mean(dollar_volume.shift(20), 20) - mean(range_hl, 20))",
+   "n_operations": 4,
+   "id": "B005.S06",
+   "screen": {
+    "novelty": 2,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Persistent Amihud Illiquidity Premium",
+    "reason": "This overlaps prior liquidity/impact ideas, and the formula subtracts a fractional range from a dimensionless volume ratio rather than cleanly measuring high activity with low impact.",
+    "score": 10.5
+   }
+  },
+  {
+   "name": "Volatility-Cluster Persistence Discount",
+   "family": "risk_premium",
+   "mechanism": "Stocks with a sustained increase in return volatility may face persistent risk limits and wider required returns even after the initial shock; this tests a slow risk-premium response, not a one-day forced liquidation. It should be strongest when volatility remains elevated over several weeks, absent when volatility quickly normalizes, and falsified if persistent volatility increases do not precede relative underperformance; risk capacity and shorting costs constrain arbitrage.",
+   "counterparty": "Risk-controlled investors reduce positions when realized volatility rises, while unconstrained investors require compensation for absorbing the residual exposure.",
+   "direction_statement": "Underweight stocks whose recent realized volatility has risen versus the preceding period.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 40,
+   "expected_turnover": "low",
+   "why_new": "Closest to Volatility-Targeting Deleveraging Shock, but tests a persistent repricing of risk over weeks rather than the immediate aftermath of a deleveraging event; the expected return effect is deliberately framed as a slow risk premium.",
+   "formula": "rank_cs(-(std(ret_1d, 20) / std(ret_1d.shift(20), 20) - 1))",
+   "n_operations": 3,
+   "id": "B005.S07",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Volatility-Targeting Deleveraging Shock",
+    "reason": "A slower volatility-rise discount remains too close to prior volatility-risk and deleveraging theses; the proposed persistent risk-limit mechanism is plausible but not novel enough.",
+    "score": 13.0
+   }
+  },
+  {
+   "name": "Volume-Burst Recovery of Trading Capacity",
+   "family": "other",
+   "mechanism": "A one-day volume burst followed by a return to ordinary turnover may mark completion of a temporary institutional transfer, after which the stock faces less execution pressure and can recover. It should be strongest when volume normalizes after an isolated burst, absent when high activity persists, and falsified if normalized-burst names do not outperform; temporary inventory risk and uncertainty about the initiating trade limit arbitrage.",
+   "counterparty": "Urgent sellers trade into liquidity providers during the burst, while providers may earn as inventory pressure dissipates; the signal waits for normalization to avoid paying costs during the event.",
+   "direction_statement": "Favor stocks whose latest dollar volume has fallen back toward its trailing baseline after a prior-day burst.",
+   "features_needed": [
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 21,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Sustained Trading-Participation Expansion and liquidity-replenishment ideas, but targets the unwind of a brief activity shock after turnover normalizes, not persistent participation or a general liquidity drought.",
+   "formula": "rank_cs(-abs(dollar_volume / mean(dollar_volume.shift(1), 20) - 1) * (dollar_volume.shift(1) / mean(dollar_volume.shift(2), 20)))",
+   "n_operations": 4,
+   "id": "B005.S08",
+   "screen": {
+    "novelty": 3,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 4,
+    "verdict": "keep",
+    "closest_prior_idea": "Sustained Trading-Participation Expansion",
+    "reason": "Waiting for volume to normalize after a burst is distinct from persistent participation and offers a plausible inventory-unwind mechanism. The formula is buildable, though its absolute deviation rewards normalization from either side of baseline.",
+    "score": 11.0
+   }
+  }
+ ],
+ "kept": [
+  "B005.S03",
+  "B005.S08"
+ ]
+}

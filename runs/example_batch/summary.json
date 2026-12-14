@@ -1,0 +1,66 @@
+{
+  "run_id": "batch_2",
+  "workflow": "multi_agent",
+  "llm": "openai",
+  "stop_reason": "idea cap reached",
+  "n_candidates": 8,
+  "status_counts": {
+    "rejected_thesis": 2,
+    "rejected_dev": 5,
+    "invalid_code": 1
+  },
+  "retained": [],
+  "no_candidate_qualified": true,
+  "dev_trials": 5,
+  "budget": {
+    "tokens_in": 179123,
+    "tokens_out": 114774,
+    "tokens_total": 293897,
+    "llm_calls": 46,
+    "tool_calls": 14,
+    "val_accesses": 0,
+    "elapsed_sec": 1168.4,
+    "by_role": {
+      "sketch": {
+        "calls": 7,
+        "tokens_in": 29836,
+        "tokens_out": 40911
+      },
+      "screen": {
+        "calls": 7,
+        "tokens_in": 40156,
+        "tokens_out": 11039
+      },
+      "hypothesis": {
+        "calls": 10,
+        "tokens_in": 42173,
+        "tokens_out": 32308
+      },
+      "critic_thesis": {
+        "calls": 8,
+        "tokens_in": 36794,
+        "tokens_out": 9101
+      },
+      "implement": {
+        "calls": 9,
+        "tokens_in": 20890,
+        "tokens_out": 18152
+      },
+      "critic_results": {
+        "calls": 5,
+        "tokens_in": 9274,
+        "tokens_out": 3263
+      }
+    },
+    "limits": {
+      "tokens": 400000,
+      "tool_calls": 300,
+      "seconds": 3600,
+      "validation_accesses": 6
+    }
+  },
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "holdout_touched": false,
+  "placebo_null_labels": false
+}

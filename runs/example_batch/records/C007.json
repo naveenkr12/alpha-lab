@@ -1,0 +1,234 @@
+{
+  "id": "C007",
+  "parent_id": null,
+  "status": "rejected_dev",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Negative lagged 60-day return-shock correlation times the current interaction of broad return and 20-day dollar-volume surprise.\"\"\"\n    ret = ops.cs_winsor(f.ret_1d)\n    vol = ops.cs_winsor(f.dollar_volume)\n    market = ret - ops.cs_demean(ret)\n    flow = vol - ops.cs_demean(vol)\n    shock = market * ops.ts_zscore(flow, 20)\n    exposure = ops.delay(ops.ts_corr(ret, shock, 60), 1)\n    return -exposure * shock",
+      "formula_explanation": "Winsorize daily returns and dollar volume cross-sectionally at the operator\u2019s default 3 standard deviations. Extract the daily cross-sectional mean of each winsorized panel using x - ops.cs_demean(x), giving a repeated broad-return proxy and a repeated mean-dollar-volume proxy. The current shock is the broad-return proxy multiplied by the 20-day trailing z-score of the mean-dollar-volume proxy. For each stock, estimate exposure as the 60-day trailing correlation of its winsorized return with that shock, lag the estimate one day, and score as minus lagged exposure times the current shock.",
+      "normalization_and_missing_rules": "The signal uses cross-sectional 3-standard-deviation winsorization and a 20-day trailing z-score for the dollar-volume proxy. No missing values are filled; missing inputs and insufficient rolling history may produce NaN scores. The exposure is lagged one day so its estimation window does not include the current shock.",
+      "ok": true,
+      "error_type": null,
+      "failure_class": null,
+      "error": "",
+      "runtime_sec": 1.38,
+      "tokens": [
+        2291,
+        2921
+      ]
+    }
+  ],
+  "detected_issues": [],
+  "sketch": {
+    "id": null,
+    "note": "every sketch of batch 6 was dropped; fell back to one free proposal"
+  },
+  "novelty_check": [
+    {
+      "proposed": "Cross-Sectional Dispersion-Shock Exposure Premium",
+      "result": "repeat",
+      "matched": "Cross-Sectional Dispersion-Shock Downside Exposure Premium",
+      "matched_ref": "xmem_2:C008",
+      "jaccard": 0.833
+    },
+    {
+      "proposed": "Broad-Turnover Flow-Shock Reversal",
+      "result": "novel"
+    }
+  ],
+  "thesis": {
+    "name": "Broad-Turnover Flow-Shock Reversal",
+    "thesis": "An unusually high aggregate trading-volume day paired with a broad market move may reflect temporary basket demand or supply (for example, index and ETF flows) as well as information. If the flow component pushes prices away from fair value, stocks that historically respond most strongly to this high-turnover market move should partially reverse afterward. The signal targets that conditional reversal, not ordinary market beta.",
+    "counterparty_and_limits": "The counterparty is the price-insensitive basket trader whose urgency moves correlated stocks together; liquidity providers and arbitrageurs absorb the flow but may require compensation for inventory and adverse-selection risk. The effect could persist because identifying and hedging temporary basket pressure is risky, and daily trading costs constrain smaller strategies. The mechanism is only a hypothesis: high turnover can also accompany genuine information, which would not reverse.",
+    "direction_statement": "Estimate each stock\u2019s sensitivity to the interaction of broad-market return and an aggregate dollar-volume surprise. On day t, score stocks negatively with that sensitivity times the day-t interaction: stocks more exposed to an unusually high-turnover market move receive lower scores, whether the move is up or down. Higher scores therefore predict relative outperformance over the next open-to-open interval.",
+    "horizon_days": 1,
+    "stronger_where": "Should be strongest on days when the cross-sectional median market return is sizable and aggregate dollar volume is unusually high relative to its trailing baseline, particularly if the move appears broad rather than concentrated in a few stocks.",
+    "weaker_or_absent_where": "Should be weak on ordinary-volume days, on narrow stock-specific moves, and when high-turnover market moves reflect durable information. It may also be weak for stocks whose returns have little historical sensitivity to the volume-conditioned broad move.",
+    "falsified_if": "The exposure-weighted reversal does not predict next open-to-open relative returns, or the effect is as strong on ordinary-volume days as on high-volume market-move days. Persistent continuation after these shocks, especially after controlling for ordinary market exposure, would also contradict the proposed temporary-flow mechanism.",
+    "expected_turnover": "medium",
+    "cost_sensitivity": "The conditional shock may limit trading on quiet days, but the signal still changes with daily market moves and can incur material turnover on event days. Evaluate net of the specified 5 bps one-way cost; the thesis is not attractive if gross returns are small or concentrated in costly daily position changes.",
+    "known_effect": "Related to temporary price pressure and reversal, but the proposed conditioning mechanism\u2014stock-specific sensitivity to the interaction of broad market direction and aggregate dollar-volume surprise\u2014is a distinct, testable variant. It is not claimed as a new discovery.",
+    "formula_description": "Using only trailing data through t, calculate a broad-market return proxy as the cross-sectional median of f.ret_1d and an aggregate dollar-volume surprise relative to a trailing rolling baseline of cross-sectional aggregate f.dollar_volume. Form their interaction. Estimate each stock\u2019s rolling sensitivity of its return, preferably after removing its ordinary broad-market-return component, to that interaction. The score at t is minus this sensitivity times the current interaction. Use point-in-time observations and minimum-history rules that preserve broad coverage; do not use future data.",
+    "features_needed": [
+      "f.ret_1d",
+      "f.dollar_volume"
+    ],
+    "revision_of": "",
+    "revision_reason": ""
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "approve",
+    "mechanism_assessment": "The direction follows the proposed mechanism: if unusually high-turnover broad-market moves include temporary basket pressure, stocks historically more exposed to that conditional move should reverse more afterward. The thesis appropriately notes that genuine information can instead produce continuation; the mechanism is plausible, not guaranteed.",
+    "novelty_assessment": "It is related to the earlier Broad-Selloff Beta-Amplification Rebound and short-term reversal ideas, but conditioning exposure on an aggregate dollar-volume surprise and removing ordinary market exposure makes this a meaningful, testable distinction rather than a simple rename. Avoid presenting the underlying reversal mechanism as novel.",
+    "feasibility_assessment": "Implementable with the listed features and close-t timing. Use point-in-time cross-sectional returns and dollar volume, and preferably estimate each stock\u2019s conditional sensitivity using data only through t-1 before applying the day-t shock. Specify how the volume surprise is centered and whether the signal is gated to positive, unusually high-volume surprises so it does not imply effects on ordinary or low-volume days.",
+    "cost_assessment": "Daily shock changes can cause material turnover, especially on event days. Net performance at the specified 5 bps one-way cost is for the deterministic backtest to establish; this is a warning, not a reason to reject.",
+    "issues": [
+      "The conditional exposure could be noisy or unstable; use adequate minimum history without sacrificing broad coverage.",
+      "Clarify the volume-surprise normalization and high-volume gate to align the implemented signal with the stated mechanism."
+    ]
+  },
+  "vet": {
+    "n_nodes": 101,
+    "numeric_constants": 3,
+    "features_used": [
+      "dollar_volume",
+      "ret_1d"
+    ],
+    "ops_used": [
+      "cs_demean",
+      "cs_winsor",
+      "delay",
+      "ts_corr",
+      "ts_zscore"
+    ],
+    "fingerprint": "9fff592f5fd55b86",
+    "structure_fingerprint": "2377e4711887de93"
+  },
+  "validator": {
+    "causality_replay": {
+      "cuts": [
+        "2016-10-14",
+        "2018-07-12",
+        "2020-04-07"
+      ],
+      "mismatches": [],
+      "passed": true
+    },
+    "coverage": 0.8906943218593704,
+    "n_valid_scores": 605494,
+    "const_cross_sections_frac": 0.0,
+    "sandbox_runtime_sec": 1.38
+  },
+  "dev": {
+    "metrics": {
+      "split": "dev",
+      "n_days": 1425,
+      "start": "2013-01-02",
+      "end": "2018-12-21",
+      "coverage": 0.881427304964539,
+      "ic_mean": 0.00838660598351836,
+      "ic_std": 0.15591314145098972,
+      "ic_ir_daily": 0.05379024439806208,
+      "ic_tstat_nw": 2.0524249121069467,
+      "ic_pos_frac": 0.527719298245614,
+      "ic_by_year": {
+        "2013": 0.01373415882144862,
+        "2014": -0.0005131929913506944,
+        "2015": 0.003521244784484061,
+        "2016": 0.018735732915554245,
+        "2017": 0.014867530394349564,
+        "2018": 0.0015343672099735139
+      },
+      "ic_years_positive": 5,
+      "ic_years_total": 6,
+      "ic_by_liquidity_tercile": {
+        "low_liq": 0.007850373727509108,
+        "mid_liq": 0.008705500322965323,
+        "high_liq": 0.008764876543835294
+      },
+      "sector_neutral_ic": 0.0054428805003778,
+      "bucket_mean_returns_bps": [
+        3.615,
+        3.76,
+        4.443,
+        5.562,
+        5.983
+      ],
+      "bucket_monotonicity": 0.9999999999999999,
+      "top_minus_bottom_bps": 2.3674157102843565,
+      "gross_sharpe": 0.8383546210698203,
+      "net_sharpe": -2.7650498907448373,
+      "base_bps": 5.0,
+      "net_sharpe_by_bps": {
+        "0.0": 0.8383546210698203,
+        "2.5": -0.9955553831751073,
+        "5.0": -2.7650498907448373,
+        "10.0": -5.937216796406881
+      },
+      "net_sharpe_ci95": [
+        -3.5154713867136325,
+        -1.8095240656952953
+      ],
+      "mean_daily_turnover": 1.0409613099590915,
+      "ann_gross_return": 0.029820503565135506,
+      "ann_net_return": -0.10134062148971001,
+      "max_drawdown_net": -0.5745527702715194,
+      "beta_to_ew_market": 0.005761615409944125,
+      "corr_to_ew_market": 0.021565199029562325
+    },
+    "dsr": {
+      "dsr": 1.5814811922494658e-18,
+      "sr_daily": -0.17418177079993227,
+      "sr0_daily": 0.06283854501122689,
+      "n_trials": 4,
+      "trial_sr_var": 0.0035671334514177887
+    },
+    "n_trials_so_far": 4
+  },
+  "gates_dev": {
+    "passed": false,
+    "failed": [
+      "ic_tstat_nw",
+      "net_sharpe>min"
+    ],
+    "checks": {
+      "coverage": {
+        "value": 0.881427304964539,
+        "threshold": 0.8,
+        "pass": true
+      },
+      "mean_ic>min": {
+        "value": 0.00838660598351836,
+        "threshold": 0.0,
+        "pass": true
+      },
+      "ic_tstat_nw": {
+        "value": 2.0524249121069467,
+        "threshold": 2.5,
+        "pass": false
+      },
+      "net_sharpe>min": {
+        "value": -2.7650498907448373,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "mean_daily_turnover": {
+        "value": 1.0409613099590915,
+        "threshold": 1.5,
+        "pass": true
+      },
+      "complexity_nodes": {
+        "value": 101,
+        "threshold": 150,
+        "pass": true
+      }
+    }
+  },
+  "diagnosis": "cost_kill",
+  "critic_results": {
+    "assessment": "The signal has a small positive mean IC and monotonic bucket returns, but the IC t-statistic misses its gate and net Sharpe is strongly negative, with a 95% confidence interval entirely below zero. Gross Sharpe is positive, so costs are the decisive failure. The evidence is not concentrated in low-liquidity names, sector-neutral IC remains positive, and market beta is low. The reported metrics do not establish whether the effect is stronger under the thesis's specified high-volume, broad-move conditions.",
+    "diagnosis": "cost_kill",
+    "thesis_supported": "partly",
+    "suspicious_flags": [
+      "Net Sharpe is -2.77 at 5 bps, and is negative even at 2.5 bps.",
+      "The net-Sharpe 95% confidence interval is entirely below zero.",
+      "IC t-statistic of 2.05 misses the 2.5 gate.",
+      "No reported conditional comparison verifies that the effect is stronger on high-volume broad-move days than on ordinary-volume or narrow-move days."
+    ],
+    "recommendation": "reject",
+    "revision_suggestion": "No specific revision is supported by this evidence; the failed net performance and missing conditional validation do not establish a thesis-consistent change that would remedy the result.",
+    "lesson": "Positive gross association and monotonic buckets are insufficient when the strategy fails after costs. Test the stated conditioning mechanism directly and require viable net performance before retaining the signal."
+  },
+  "budget_spent": {
+    "tokens": 48381,
+    "tool_calls": 2,
+    "seconds": 207.3
+  }
+}

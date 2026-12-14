@@ -1,0 +1,225 @@
+{
+ "batch": 7,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [],
+ "screened": [
+  {
+   "name": "Quiet-Flow Drift Persistence",
+   "family": "momentum",
+   "mechanism": "A steady 20-session price drift may reflect gradual institutional information incorporation rather than a one-day order imbalance; the hypothesized edge is strongest in persistently advancing stocks and absent after abrupt one-day moves. Falsify it if the drift score has no next-day rank association after excluding the largest daily moves.",
+   "counterparty": "Investors who update slowly trade against the drift, while benchmarked managers cannot instantly complete positions; broad-cap liquidity limits capacity but a smoothed score should restrain turnover.",
+   "direction_statement": "Score higher for positive trailing drift; this is a familiar momentum/underreaction hypothesis, not a claimed discovery. It differs from one-day intraday persistence and skipped-recent-return momentum by using an unsmoothed, multi-session drift measure.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest: Skipped-Recent-Return Cross-Sectional Momentum; this uses the full short trailing drift rather than omitting recent returns, and attributes persistence to gradual institutional adjustment.",
+   "formula": "rank(mean(f.ret_1d,20))",
+   "n_operations": 2,
+   "id": "B007.S01",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Skipped-Recent-Return Cross-Sectional Momentum",
+    "reason": "A 20-day mean return is a near-standard momentum variant and overlaps the prior momentum family; the gradual-drift rationale is plausible, and the formula is simple.",
+    "score": 10.5
+   }
+  },
+  {
+   "name": "Range-Quiet Loss Overhang",
+   "family": "reversal",
+   "mechanism": "A stock with repeated negative returns but unusually narrow daily ranges may reflect patient, price-insensitive selling that has not produced broad price discovery; a liquidity provider's eventual inventory unwind could produce a rebound. The thesis should be strongest after sustained losses with muted ranges, absent after wide-range selloffs, and falsified if that conditional rebound is not present.",
+   "counterparty": "Impatient sellers accept small price concessions while liquidity providers accumulate inventory; risk limits and the cost of carrying inventory can delay their unwind, though the signal is only tradable if turnover stays modest.",
+   "direction_statement": "Score higher for persistent losses in narrow-range sessions, as a conditional inventory-rebound hypothesis rather than generic short-term reversal. Closest: Alternating-Session Inventory Reset; the proposed mechanism is persistent patient supply, not sign-flipping returns.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest: Alternating-Session Inventory Reset; this conditions on muted ranges during persistent selling and posits liquidity-provider inventory, rather than reversal from alternating return signs.",
+   "formula": "-rank(mean(f.ret_1d,10)) * rank(-mean(f.range_hl,10))",
+   "n_operations": 4,
+   "id": "B007.S02",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Quiet-Range Absorption of Sell Supply",
+    "reason": "The conditional inventory-rebound story is plausible, but it closely revisits the prior quiet-range sell-supply reversal, which showed no signal. Daily rank changes may also incur substantial turnover.",
+    "score": 9.5
+   }
+  },
+  {
+   "name": "Quiet-Range Return Dispersion Discount",
+   "family": "other",
+   "mechanism": "A large gap between a stock's realized close-to-close movement and its typical intraday range may indicate price changes occurring outside the regular session, when many investors cannot trade; the proposed next-day effect is delayed adjustment to that less-accessible information. It should be strongest when the gap component is consistently material and absent when overnight and intraday movement are balanced; no association would falsify it.",
+   "counterparty": "Investors constrained to regular-session execution respond late, while patient traders bear overnight risk to capture adjustment; overnight risk and execution constraints limit arbitrage capacity.",
+   "direction_statement": "Score higher for stocks with unusually large close-to-close movement relative to their intraday range, treating this as an access/timing mechanism rather than a gap-direction signal. Closest: Overnight Share of Realized Risk Premium; the distinction is a price-discovery accessibility claim, not compensation for overnight risk exposure.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest: Overnight Share of Realized Risk Premium; this proposes delayed participation in price discovery, not a risk premium for the fraction of variance occurring overnight.",
+   "formula": "rank(mean(abs(f.ret_1d),20) / mean(f.range_hl,20))",
+   "n_operations": 4,
+   "id": "B007.S03",
+   "screen": {
+    "novelty": 1,
+    "soundness": 1,
+    "feasibility": 4,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Overnight Share of Realized Risk Premium",
+    "reason": "The absolute-return/range ratio discards direction, so it does not specify expected outperformance; it also does not isolate overnight movement from intraday movement.",
+    "score": 6.0
+   }
+  },
+  {
+   "name": "Return-Range Disagreement Repricing",
+   "family": "other",
+   "mechanism": "A large signed close-to-close move alongside a small intraday range may mean the market is incorporating information mainly through the close-to-next-open interval, with regular-session traders yet to fully adjust; predict continuation of the signed move. It should be stronger when this pattern recurs and absent when the move is explained by broad intraday travel; no continuation would falsify the mechanism.",
+   "counterparty": "Regular-hours-only participants and slowly updated mandates are on the other side; restricted trading windows and overnight risk slow arbitrage, while the recurring-pattern filter should moderate turnover.",
+   "direction_statement": "Score by the sign of trailing returns weighted by their small intraday ranges; this is a timing-of-price-discovery thesis, not ordinary smooth-path momentum. Closest: Persistent Overnight Information Drift; this requires the return/range mismatch rather than persistent overnight returns alone.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest: Persistent Overnight Information Drift; the proposed conditioning is close-to-close displacement relative to intraday range, with a distinct restricted-session participation mechanism.",
+   "formula": "rank(mean(f.ret_1d,10) / mean(f.range_hl,10))",
+   "n_operations": 4,
+   "id": "B007.S04",
+   "screen": {
+    "novelty": 1,
+    "soundness": 2,
+    "feasibility": 4,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Persistent Overnight Information Drift",
+    "reason": "Close-to-close return divided by intraday range does not identify a close-to-next-open move. The score is essentially range-scaled momentum and overlaps existing drift ideas.",
+    "score": 7.5
+   }
+  },
+  {
+   "name": "Turnover-Range Resilience Premium",
+   "family": "illiquidity",
+   "mechanism": "Stocks that sustain substantial dollar trading with relatively contained daily ranges may have resilient liquidity and lower execution risk, attracting investors who can hold them through market stress; the relative-return hypothesis is strongest in high-activity, low-range names and absent when high volume accompanies large ranges. Falsify it if this resilience measure does not predict returns beyond the liquidity and volatility controls used in evaluation.",
+   "counterparty": "Liquidity-constrained investors pay up to avoid fragile names, while capacity-constrained liquidity providers earn a premium for bearing fragility; the score uses commonly observed fields and should have moderate capacity in large caps.",
+   "direction_statement": "Score higher for high dollar volume per unit of range, as a resilience-demand premium\u2014not a generic illiquidity premium. Closest: Liquidity-Replenishment Fragility Premium; this rewards demonstrated activity with contained price impact rather than penalizing inferred fragility.",
+   "features_needed": [
+    "f.dollar_volume",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest: Liquidity-Replenishment Fragility Premium; the mechanism is investor preference for observed price resilience, not a premium for fragile liquidity.",
+   "formula": "rank(mean(f.dollar_volume,20) / mean(f.range_hl,20))",
+   "n_operations": 3,
+   "id": "B007.S05",
+   "screen": {
+    "novelty": 1,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Liquidity-Replenishment Fragility Premium",
+    "reason": "High dollar volume per range is a close inverse of the previously tested liquidity-fragility/low-impact idea. The proposed investor preference does not clearly imply higher future returns.",
+    "score": 10.0
+   }
+  },
+  {
+   "name": "Trading-Activity Stability Preference",
+   "family": "other",
+   "mechanism": "A low dispersion of daily dollar volume may signal a stable investor base and predictable liquidity, which can be preferred by institutions facing execution and liquidation constraints; the hypothesized return premium should be strongest among steadily traded names and absent when stable activity merely reflects low participation. It is falsified if activity stability has no positive conditional return relation.",
+   "counterparty": "Institutions with liquidity mandates avoid names whose trading capacity fluctuates, leaving stable-activity stocks in persistent demand; limits arise from the benchmarked nature of those mandates and the large-cap universe.",
+   "direction_statement": "Score higher for lower trailing variability in dollar volume; this is a stability-of-capacity clientele hypothesis, not a volume-burst or trading-participation expansion signal. Closest: Unpredictable Trading-Activity Risk Premium; this posits a demand benefit from predictable capacity, not compensation for unpredictable activity.",
+   "features_needed": [
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest: Unpredictable Trading-Activity Risk Premium; the hypothesized counterparty is liquidity-constrained institutional demand for stable capacity, rather than investors bearing flow uncertainty.",
+   "formula": "-rank(std(f.dollar_volume,20) / mean(f.dollar_volume,20))",
+   "n_operations": 4,
+   "id": "B007.S06",
+   "screen": {
+    "novelty": 1,
+    "soundness": 2,
+    "feasibility": 4,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Unpredictable Trading-Activity Risk Premium",
+    "reason": "This is the direct inverse of a previously tested trading-activity variability signal, which had no signal. Stable activity alone does not establish a positive return premium.",
+    "score": 8.5
+   }
+  },
+  {
+   "name": "Directional Range-Asymmetry Continuation",
+   "family": "momentum",
+   "mechanism": "A sequence of sessions whose high-low ranges are skewed toward the direction of the close-to-close move may reflect persistent directional repricing rather than a single close-location imbalance; gradual portfolio adjustment could extend it one more day. It should be strongest when the signed move and range asymmetry persist, absent when ranges are symmetric, and falsified if the asymmetry adds no predictive information beyond return direction.",
+   "counterparty": "Slowly adjusting investors trade against the accumulated repricing, while benchmark constraints delay completion; the multi-session average is intended to reduce daily turnover and costs.",
+   "direction_statement": "Score higher when positive returns coincide with ranges biased toward the high, and lower for the converse; this is a multi-session path-asymmetry continuation hypothesis. Closest: High-Volume Close-Location Pressure; this uses persistent range asymmetry without volume or a single-day close-location pressure claim.",
+   "features_needed": [
+    "f.close",
+    "f.high",
+    "f.low",
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "medium",
+   "why_new": "Closest: High-Volume Close-Location Pressure; this tests persistent signed range asymmetry as repricing, not volume-weighted pressure at the close.",
+   "formula": "rank(mean(f.ret_1d * ((f.close - f.low) / (f.high - f.low) - 0.5),5))",
+   "n_operations": 4,
+   "id": "B007.S07",
+   "screen": {
+    "novelty": 1,
+    "soundness": 2,
+    "feasibility": 4,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "High-Volume Close-Location Pressure",
+    "reason": "Persistent signed close-location pressure substantially overlaps a crowded close-location/pressure family with no signal; removing volume and averaging the measure does not make the continuation mechanism distinct.",
+    "score": 6.5
+   }
+  },
+  {
+   "name": "Range-Expansion Risk Absorption",
+   "family": "low_vol_lottery",
+   "mechanism": "After a stock repeatedly experiences unusually wide intraday ranges without a commensurate directional move, risk-averse holders may have absorbed transient uncertainty and reduced positions; the proposed relative-return effect is a rebound as that temporary risk demand fades. It should be strongest in range-expanded, directionally indecisive stocks and absent after persistent directional selloffs; no subsequent rebound would falsify it.",
+   "counterparty": "Short-horizon, risk-limited traders reduce exposure when realized uncertainty rises, while patient investors take the other side; risk limits and uncertainty about whether the range shock is temporary constrain arbitrage.",
+   "direction_statement": "Score higher for recent range expansion relative to its own trailing baseline, as a temporary risk-bearing rebound hypothesis rather than a low-volatility premium. Closest: Volatility-Targeting Deleveraging Shock; this relies on repeated range expansion without directional losses, not a one-day volatility-targeting liquidation event.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "medium",
+   "why_new": "Closest: Volatility-Targeting Deleveraging Shock; this invokes temporary uncertainty absorption after non-directional range expansion, not mechanical deleveraging after a volatility shock.",
+   "formula": "rank(mean(f.range_hl,5) / mean(f.range_hl,60))",
+   "n_operations": 3,
+   "id": "B007.S08",
+   "screen": {
+    "novelty": 2,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Volatility-Targeting Deleveraging Shock",
+    "reason": "Range expansion followed by rebound is close to the prior volatility-shock rebound thesis. The formula does not establish that expansion was non-directional or that temporary risk demand has ended.",
+    "score": 10.5
+   }
+  }
+ ],
+ "kept": []
+}

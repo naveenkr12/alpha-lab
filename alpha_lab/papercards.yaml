@@ -1,0 +1,545 @@
+# Stage 5a literature cards (system revision #9). Summaries WRITTEN FOR THIS LAB in our own words from the cited papers; they are
+# prompts for idea generation, not claims that the effect exists in our sample. Only effects buildable from daily OHLCV,
+# dollar volume and current GICS sectors (via ops.cs_neutralize_sector) are included. No shares outstanding: "turnover" means a
+# dollar-volume proxy. Fields: id, family (alpha_lab/families.py key), theme, ref, mechanism, sketch, horizon, needs, caveat, fit.
+- id: L01
+  family: momentum
+  theme: price momentum
+  ref: "Jegadeesh & Titman (1993), Journal of Finance"
+  mechanism: "Investors underreact to firm-specific news, so past 3-12 month winners keep outperforming losers for months."
+  sketch: "rank of the 12-month return skipping the most recent month: ret(close, 231) delayed 21 days"
+  horizon: "3-12 months"
+  needs: [close]
+  caveat: "Crashes after market rebounds; widely traded, weaker since the 1990s."
+  fit: "slow; low turnover; good for a 5-day overlapping book"
+- id: L02
+  family: momentum
+  theme: intermediate momentum
+  ref: "Novy-Marx (2012), Journal of Financial Economics"
+  mechanism: "Returns 7-12 months ago predict future returns better than returns 2-6 months ago; the recent leg adds little."
+  sketch: "rank of the return from t-252 to t-126 (ret(close,126) delayed 126)"
+  horizon: "1-12 months"
+  needs: [close]
+  caveat: "Contested by later work; the term structure differs across samples."
+  fit: "slow"
+- id: L03
+  family: momentum
+  theme: 52-week-high anchoring
+  ref: "George & Hwang (2004), Journal of Finance"
+  mechanism: "Traders anchor on the 52-week high and are slow to push prices through it, so stocks near their high drift up and stocks far from it drift down."
+  sketch: "close / ts_max(close, 252), ranked"
+  horizon: "6-12 months"
+  needs: [close]
+  caveat: "Overlaps with momentum; part of the effect is short-term reversal at the high."
+  fit: "very slow; tiny turnover"
+- id: L04
+  family: momentum
+  theme: residual momentum
+  ref: "Blitz, Huij & Martens (2011), Journal of Empirical Finance"
+  mechanism: "Momentum computed on stock-specific (market-adjusted) returns avoids the factor exposure that makes raw momentum crash, and is more persistent."
+  sketch: "12-1 month sum of (ret_1d minus that day's cross-sectional mean return), scaled by its own volatility"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Proper version uses factor regressions; a market-demeaned proxy is cruder. In protocol v0.3 mkt_ret_1d and sector_ret_1d allow a cleaner residual (subtract the sector return OR the market, not both)."
+  fit: "slow"
+- id: L05
+  family: momentum
+  theme: information discreteness (frog in the pan)
+  ref: "Da, Gurun & Warachka (2014), Review of Financial Studies"
+  mechanism: "Investors notice big discrete news but underreact to information arriving in many small steps, so momentum built from many small same-sign days lasts longer."
+  sketch: "sign(past 12-1 month return) x (share of days with negative return minus share with positive return); combine with momentum"
+  horizon: "months"
+  needs: [ret_1d, close]
+  caveat: "Related ideas (path smoothness) already tried here; must differ in construction."
+  fit: "slow"
+- id: L06
+  family: momentum
+  theme: momentum and volume
+  ref: "Lee & Swaminathan (2000), Journal of Finance"
+  mechanism: "Past trading volume tells where a stock is in its momentum life cycle: low-volume winners keep winning longer, high-volume losers keep losing."
+  sketch: "momentum rank interacted with rank of average dollar volume relative to its own 1-year average"
+  horizon: "months to years"
+  needs: [close, dollar_volume]
+  caveat: "Original uses turnover (needs shares outstanding); dollar volume is a proxy."
+  fit: "slow"
+- id: L07
+  family: momentum
+  theme: slow diffusion where information is scarce
+  ref: "Hong, Lim & Stein (2000), Journal of Finance"
+  mechanism: "Bad news travels slowly in stocks with little analyst attention, so momentum, especially among losers, is stronger in smaller, less-followed firms."
+  sketch: "momentum, evaluated or weighted within the low dollar-volume part of the universe (cs_residual on log dollar volume)"
+  horizon: "months"
+  needs: [close, dollar_volume]
+  caveat: "Our universe is the 300 most liquid stocks, so the low-attention end is thin."
+  fit: "slow"
+- id: L08
+  family: momentum
+  theme: momentum under information uncertainty
+  ref: "Zhang (2006), Journal of Finance"
+  mechanism: "Behavioral underreaction is larger when a firm's value is more uncertain, so momentum is stronger in high-volatility stocks."
+  sketch: "momentum x rank of trailing 1-year return volatility"
+  horizon: "months"
+  needs: [close, ret_1d]
+  caveat: "High-volatility stocks also carry the low-vol anomaly in the opposite direction."
+  fit: "slow"
+- id: L09
+  family: momentum
+  theme: industry momentum
+  ref: "Moskowitz & Grinblatt (1999), Journal of Finance"
+  mechanism: "Industries that did well over the past months keep doing well; much of individual-stock momentum is industry momentum."
+  sketch: "sector part of a 6-12 month return: r - ops.cs_neutralize_sector(r)"
+  horizon: "1-12 months"
+  needs: [close]
+  caveat: "Sectors are current GICS applied to history (a known limitation). In protocol v0.3 the sector return is a feature (sector_ret_1d, sector_etf_ret)."
+  fit: "slow"
+- id: L10
+  family: momentum
+  theme: industry lead-lag
+  ref: "Hou (2007), Review of Financial Studies"
+  mechanism: "Within an industry, prices of large firms incorporate common news first and small firms follow with a delay."
+  sketch: "last week's sector-mean return minus the stock's own return, stronger for the less liquid names in the sector"
+  horizon: "days to weeks"
+  needs: [ret_1d, dollar_volume]
+  caveat: "Our universe is large caps only, so size differences within a sector are smaller. In protocol v0.3 sector_ret_1d and sector_etf_ret give the leader return directly."
+  fit: "weekly: fits the 5-day horizon"
+- id: L11
+  family: momentum
+  theme: short-term momentum in heavily traded stocks
+  ref: "Medhat & Schmeling (2022), Review of Financial Studies"
+  mechanism: "Last month's return reverses for low-turnover stocks but continues for very high-turnover stocks, where trading reflects information."
+  sketch: "1-month return x rank of 1-month average dollar volume relative to its 1-year average (sign depends on the volume level)"
+  horizon: "1 month"
+  needs: [close, dollar_volume]
+  caveat: "Uses turnover; dollar volume relative to its own history is a proxy."
+  fit: "monthly signal, moderate turnover"
+- id: L12
+  family: reversal
+  theme: monthly reversal
+  ref: "Jegadeesh (1990), Journal of Finance"
+  mechanism: "Last month's losers outperform last month's winners next month, consistent with overreaction and liquidity provision."
+  sketch: "minus the 21-day return, ranked"
+  horizon: "1 month"
+  needs: [close]
+  caveat: "Mostly a liquidity-provision premium; costs eat much of it."
+  fit: "moderate turnover at 5 days"
+- id: L13
+  family: reversal
+  theme: weekly reversal
+  ref: "Lehmann (1990), Quarterly Journal of Economics"
+  mechanism: "Weekly winners underperform weekly losers the next week, as prices recover from temporary order-flow pressure."
+  sketch: "minus the 5-day return"
+  horizon: "1 week"
+  needs: [close]
+  caveat: "High turnover even at 5 days; tried as baselines here (reversal_5d)."
+  fit: "matches the horizon but costly"
+- id: L14
+  family: reversal
+  theme: residual (industry-adjusted) reversal
+  ref: "Da, Liu & Schaumburg (2014), Management Science"
+  mechanism: "Reversal comes from the part of a return that is NOT explained by industry moves or news; industry-driven moves continue rather than reverse."
+  sketch: "minus the sector-neutralized 5-21 day return: cs_neutralize_sector(ret(close, n))"
+  horizon: "1 week to 1 month"
+  needs: [close]
+  caveat: "Without news data, a sector residual is a partial proxy."
+  fit: "weekly"
+- id: L15
+  family: reversal
+  theme: volume and autocorrelation
+  ref: "Conrad, Hameed & Niden (1994), Journal of Finance"
+  mechanism: "Returns on high-volume weeks tend to reverse; returns on low-volume weeks tend to continue."
+  sketch: "minus 5-day return x rank of 5-day dollar volume relative to its 3-month average"
+  horizon: "1 week"
+  needs: [close, dollar_volume]
+  caveat: "Related to ideas already tested here at the 1-day horizon."
+  fit: "weekly"
+- id: L16
+  family: reversal
+  theme: non-informational volume
+  ref: "Campbell, Grossman & Wang (1993), Quarterly Journal of Economics"
+  mechanism: "When liquidity traders sell, risk-averse market makers need a price discount; high volume plus a price move signals such a discount, which reverses."
+  sketch: "minus the return on days with abnormal volume, accumulated over a week"
+  horizon: "days"
+  needs: [ret_1d, dollar_volume]
+  caveat: "Model is about aggregate volume; cross-sectional use is an extension."
+  fit: "days to a week"
+- id: L17
+  family: reversal
+  theme: informed versus hedging trades
+  ref: "Llorente, Michaely, Saar & Wang (2002), Review of Financial Studies"
+  mechanism: "Volume driven by hedging leads to reversals; volume driven by private information leads to continuation. Stocks with more information asymmetry show continuation."
+  sketch: "past 5-day return x volume shock, with the sign allowed to depend on a proxy for information asymmetry (e.g. volatility or liquidity rank)"
+  horizon: "days"
+  needs: [ret_1d, dollar_volume]
+  caveat: "Needs a credible asymmetry proxy; risk of a sign chosen after the fact."
+  fit: "days"
+- id: L18
+  family: reversal
+  theme: reversal and illiquidity
+  ref: "Avramov, Chordia & Goyal (2006), Journal of Finance"
+  mechanism: "Short-term reversals are concentrated in illiquid, high-turnover stocks, where noise trading moves prices without information."
+  sketch: "minus 1-month return x rank of Amihud illiquidity"
+  horizon: "weeks to 1 month"
+  needs: [close, ret_1d, dollar_volume]
+  caveat: "Large-cap universe limits the illiquid tail."
+  fit: "weekly"
+- id: L19
+  family: reversal
+  theme: no-news versus news moves
+  ref: "Chan (2003), Journal of Financial Economics"
+  mechanism: "Big moves accompanied by public news drift on; big moves without news reverse."
+  sketch: "without news data: proxy 'news' by abnormal volume or a gap at the open; reverse large moves that lack it"
+  horizon: "1 month"
+  needs: [ret_1d, overnight_ret, dollar_volume]
+  caveat: "Proxy is weak; needs a clear argument for why the proxy captures news."
+  fit: "weekly to monthly"
+- id: L20
+  family: reversal
+  theme: liquidity provision pays more when liquidity is scarce
+  ref: "Nagel (2012), Review of Financial Studies"
+  mechanism: "Reversal profits are the return to liquidity provision and rise when market volatility is high and liquidity providers are constrained."
+  sketch: "reversal signal scaled up when the cross-sectional dispersion or market volatility over the past month is high"
+  horizon: "days to weeks"
+  needs: [ret_1d]
+  caveat: "Original uses VIX: available as mkt_vix in protocol v0.3 (lagged one day); in earlier protocols cross-sectional dispersion is the proxy. A market-wide scale is the same on every stock, so on its own it changes time weights, not the ranking: combine it with a stock-level quantity."
+  fit: "weekly"
+- id: L21
+  family: low_vol_lottery
+  theme: lottery demand (MAX)
+  ref: "Bali, Cakici & Whitelaw (2011), Journal of Financial Economics"
+  mechanism: "Investors overpay for stocks with lottery-like payoffs, so stocks with the highest daily return in the past month underperform."
+  sketch: "minus the maximum daily return over the past 21 days (average of top few days is more robust)"
+  horizon: "1 month"
+  needs: [ret_1d]
+  caveat: "Tried here in some form; overlaps with idiosyncratic volatility."
+  fit: "monthly"
+- id: L22
+  family: low_vol_lottery
+  theme: idiosyncratic volatility puzzle
+  ref: "Ang, Hodrick, Xing & Zhang (2006), Journal of Finance"
+  mechanism: "Stocks with high idiosyncratic volatility earn abnormally low returns, contrary to standard theory."
+  sketch: "minus the 1-month standard deviation of (ret_1d minus that day's cross-sectional mean)"
+  horizon: "1 month"
+  needs: [ret_1d]
+  caveat: "Strongest in small, illiquid stocks; sensitive to the return measure."
+  fit: "slow"
+- id: L23
+  family: low_vol_lottery
+  theme: low-volatility anomaly
+  ref: "Baker, Bradley & Wurgler (2011), Financial Analysts Journal"
+  mechanism: "Benchmarked managers cannot use leverage and prefer high-beta, high-volatility stocks, which therefore earn too little."
+  sketch: "minus trailing 1-year return volatility"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Baseline here (low_vol_60d) showed no signal in 2013-2018."
+  fit: "very slow"
+- id: L24
+  family: low_vol_lottery
+  theme: who gambles
+  ref: "Kumar (2009), Journal of Finance"
+  mechanism: "Retail investors prefer cheap, volatile, positively skewed stocks; these lottery-type stocks underperform."
+  sketch: "combine low raw price (close_raw), high idiosyncratic volatility and high skewness ranks"
+  horizon: "months"
+  needs: [close_raw, ret_1d]
+  caveat: "Our universe excludes the cheapest stocks; raw price alone was rejected as unsound here."
+  fit: "slow"
+- id: L25
+  family: low_vol_lottery
+  theme: expected idiosyncratic skewness
+  ref: "Boyer, Mitton & Vorkink (2010), Review of Financial Studies"
+  mechanism: "Investors pay up for stocks expected to be positively skewed, so expected skewness predicts low returns."
+  sketch: "minus trailing skewness proxy of daily returns: e.g. (mean - median) of 3-month daily returns over their std"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Original predicts skewness with a model; trailing skewness is a noisy proxy."
+  fit: "slow"
+- id: L26
+  family: risk_premium
+  theme: betting against beta
+  ref: "Frazzini & Pedersen (2014), Journal of Financial Economics"
+  mechanism: "Leverage-constrained investors buy high-beta stocks instead of levering up, so low-beta stocks earn higher risk-adjusted returns."
+  sketch: "minus trailing 1-year beta to the cross-sectional mean return (ts_corr x ratio of std devs)"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Beta-risk ideas were often rejected here as near-duplicates; the leverage-constraint channel must be the explicit mechanism. In protocol v0.3 use mkt_ret_1d or etf_spy_ret as the market."
+  fit: "slow"
+- id: L27
+  family: risk_premium
+  theme: coskewness
+  ref: "Harvey & Siddique (2000), Journal of Finance"
+  mechanism: "Investors dislike stocks that do badly when the market has extreme moves (negative coskewness) and demand a premium for holding them."
+  sketch: "trailing average of stock residual return x squared market residual return"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Tried here (market coskewness, no signal)."
+  fit: "slow"
+- id: L28
+  family: risk_premium
+  theme: downside risk
+  ref: "Ang, Chen & Xing (2006), Review of Financial Studies"
+  mechanism: "Stocks that move more with the market when the market falls (downside beta) earn a premium."
+  sketch: "beta estimated only on days with below-average market return, over a year"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Tried here in several variants; mostly rejected as duplicates."
+  fit: "slow"
+- id: L29
+  family: risk_premium
+  theme: tail risk
+  ref: "Kelly & Jiang (2014), Review of Financial Studies"
+  mechanism: "A market-wide tail-risk measure built from the cross-section of daily returns predicts returns; stocks more exposed to it earn a premium."
+  sketch: "monthly tail index from extreme daily returns across stocks, then each stock's loading on its changes"
+  horizon: "months"
+  needs: [ret_1d]
+  caveat: "Two-step estimation; hard to fit inside 150 AST nodes. In protocol v0.3 the CBOE SKEW index (mkt_skew) is a direct option-implied tail-risk series."
+  fit: "slow, complex"
+- id: L30
+  family: illiquidity
+  theme: illiquidity premium
+  ref: "Amihud (2002), Journal of Financial Markets"
+  mechanism: "Investors demand compensation for holding stocks whose price moves a lot per dollar traded."
+  sketch: "trailing mean of |ret_1d| / dollar_volume, ranked (log helps)"
+  horizon: "months"
+  needs: [ret_1d, dollar_volume]
+  caveat: "Tried here; weak among the 300 most liquid stocks."
+  fit: "slow"
+- id: L31
+  family: illiquidity
+  theme: liquidity risk
+  ref: "Pastor & Stambaugh (2003), Journal of Political Economy"
+  mechanism: "Stocks whose returns fall when market-wide liquidity dries up carry a premium."
+  sketch: "loading of stock returns on innovations in aggregate order-flow reversal (signed volume times next-day return)"
+  horizon: "months"
+  needs: [ret_1d, dollar_volume]
+  caveat: "Liquidity-risk ideas were rejected here as near-duplicates; needs the original order-flow construction to be new. In protocol v0.3 credit spreads (credit_baa10y) and HYG minus LQD returns are direct stress series."
+  fit: "slow, complex"
+- id: L32
+  family: illiquidity
+  theme: volatility of trading activity
+  ref: "Chordia, Subrahmanyam & Anshuman (2001), Journal of Financial Economics"
+  mechanism: "Stocks with more volatile trading activity earn lower returns, opposite to a liquidity-risk story."
+  sketch: "minus the coefficient of variation of daily dollar volume over 3 months"
+  horizon: "months"
+  needs: [dollar_volume]
+  caveat: "Tried here as 'unpredictable trading activity' (no signal)."
+  fit: "slow"
+- id: L33
+  family: illiquidity
+  theme: turnover
+  ref: "Datar, Naik & Radcliffe (1998), Journal of Financial Markets"
+  mechanism: "Low-turnover (less liquid) stocks earn higher returns."
+  sketch: "minus dollar volume relative to its 1-year average (no shares outstanding, so a proxy)"
+  horizon: "months"
+  needs: [dollar_volume]
+  caveat: "Without shares outstanding this is mostly size; cs_residual on log dollar volume level helps."
+  fit: "slow"
+- id: L34
+  family: close_volume_pressure
+  theme: high-volume return premium
+  ref: "Gervais, Kaniel & Mingelgrin (2001), Journal of Finance"
+  mechanism: "An unusual spike in trading volume raises a stock's visibility and attracts buyers, so it outperforms over the next month."
+  sketch: "rank of last week's dollar volume relative to the previous 2 months, sign-agnostic to return"
+  horizon: "1 month"
+  needs: [dollar_volume]
+  caveat: "Attention ideas tested here at 1 day; this is a slower, visibility version."
+  fit: "weekly to monthly"
+- id: L35
+  family: close_volume_pressure
+  theme: attention-grabbing stocks
+  ref: "Barber & Odean (2008), Review of Financial Studies"
+  mechanism: "Individual investors buy stocks that grab attention (big volume, extreme returns), pushing them up temporarily; they later underperform."
+  sketch: "minus combined rank of abnormal volume and |return| over the past week"
+  horizon: "weeks"
+  needs: [ret_1d, dollar_volume]
+  caveat: "Opposite sign to L34 at different horizons: state which horizon and why."
+  fit: "weekly"
+- id: L36
+  family: close_volume_pressure
+  theme: disposition effect / capital-gains overhang
+  ref: "Grinblatt & Han (2005), Journal of Financial Economics"
+  mechanism: "Investors sell winners too early and hold losers, so stocks with large unrealized gains face selling pressure that later unwinds into higher returns."
+  sketch: "close / volume-weighted average price over the past year, minus 1"
+  horizon: "months"
+  needs: [close, dollar_volume]
+  caveat: "Tried here (low coverage): keep the look-back <= 252 days and the formula simple."
+  fit: "slow"
+- id: L37
+  family: overnight_gap
+  theme: overnight versus intraday tug of war
+  ref: "Lou, Polk & Skouras (2019), Journal of Financial Economics"
+  mechanism: "Different clienteles trade at the open and during the day; stocks with persistently high overnight returns have low intraday returns and vice versa, and these patterns persist."
+  sketch: "trailing 1-month mean overnight return minus mean intraday return"
+  horizon: "months"
+  needs: [overnight_ret, intraday_ret]
+  caveat: "Overnight ideas are a crowded family here; only a slow, persistence-based version is new."
+  fit: "slow"
+- id: L38
+  family: overnight_gap
+  theme: overnight returns as sentiment
+  ref: "Aboody, Even-Tov, Lehavy & Trueman (2018), Journal of Financial and Quantitative Analysis"
+  mechanism: "Overnight returns reflect retail sentiment; high-sentiment stocks continue in the short run and reverse later."
+  sketch: "trailing 1-2 week cumulative overnight return"
+  horizon: "days to weeks"
+  needs: [overnight_ret]
+  caveat: "Sign depends on horizon; state it before testing."
+  fit: "weekly"
+- id: L39
+  family: overnight_gap
+  theme: paying attention at the open
+  ref: "Berkman, Koch, Tuttle & Zhang (2012), Journal of Financial and Quantitative Analysis"
+  mechanism: "Attention-driven retail buying at the open pushes up prices of high-attention stocks overnight, followed by intraday reversal and lower returns."
+  sketch: "minus trailing mean overnight return among stocks with abnormal attention (volume)"
+  horizon: "days"
+  needs: [overnight_ret, dollar_volume]
+  caveat: "Mostly a 1-day effect; needs a persistence argument at 5 days."
+  fit: "fast"
+- id: L40
+  family: other
+  theme: return seasonality
+  ref: "Heston & Sadka (2008), Journal of Financial Economics"
+  mechanism: "A stock's return in a given calendar month predicts its return in the same month in future years, consistent with recurring flows or news timing."
+  sketch: "the stock's 21-day return about one year ago: delay(ret(close, 21), 231), ranked (window <= 252 days)"
+  horizon: "1 month, repeating annually"
+  needs: [close]
+  caveat: "Longer lags (2-5 years) are stronger but our coverage rules cap look-backs."
+  fit: "monthly; moderate turnover"
+- id: L41
+  family: other
+  theme: general return seasonalities
+  ref: "Keloharju, Linnainmaa & Nyberg (2016), Journal of Finance"
+  mechanism: "Seasonal patterns exist across stocks and factors at several frequencies, likely reflecting seasonal risk or flows."
+  sketch: "same-weekday or same-month-of-year average past return relative to the stock's overall average"
+  horizon: "days to months"
+  needs: [ret_1d]
+  caveat: "Our code cannot see dates; a same-period average must use fixed lags (e.g. delay 5, 10, 15...)."
+  fit: "depends on lag"
+- id: L42
+  family: other
+  theme: price delay
+  ref: "Hou & Moskowitz (2005), Review of Financial Studies"
+  mechanism: "Stocks whose prices respond to market news with a delay are neglected and illiquid and earn a premium."
+  sketch: "share of the stock's return variance explained by lagged market returns versus contemporaneous (ts_corr on delayed cross-sectional mean return)"
+  horizon: "months to years"
+  needs: [ret_1d]
+  caveat: "Delay is small among large caps; estimate over a year. In protocol v0.3 mkt_ret_1d is the market return to lag."
+  fit: "slow"
+# ---- added 2026-10-25 (system revision #14): cards that use the protocol v0.3 market series, plus related effects
+- id: L43
+  family: risk_premium
+  theme: aggregate volatility risk
+  ref: "Ang, Hodrick, Xing & Zhang (2006), Journal of Finance"
+  mechanism: "Stocks that do well when market volatility jumps are hedges that investors overpay for, so high sensitivity to VIX innovations predicts LOW returns."
+  sketch: "minus the trailing 60-120 day beta of stock returns (net of the market return) on daily changes in mkt_vix"
+  horizon: "1 month"
+  needs: [ret_1d, mkt_vix, mkt_ret_1d]
+  caveat: "Close to the VVIX-exposure idea already tried here; must differ (VIX level shocks, not vol-of-vol). Sign is the opposite of a 'risk premium for losing in stress' story: state which and why."
+  fit: "slow; low turnover"
+- id: L44
+  family: risk_premium
+  theme: term and default factor exposure
+  ref: "Fama & French (1993), Journal of Financial Economics"
+  mechanism: "Bond-market factors (the term spread and the default spread) carry risk shared by stocks; loadings on their changes measure exposure to rate and credit shocks."
+  sketch: "trailing 120-day beta of stock returns on daily changes in curve_10y2y (term) or credit_baa10y (default), market-adjusted"
+  horizon: "months"
+  needs: [ret_1d, curve_10y2y, credit_baa10y, mkt_ret_1d]
+  caveat: "In the original these factors explain stock returns mostly through the market; a cross-sectional premium on the loadings is not established. Treasury-hedge exposure (TLT) was tried here with no signal."
+  fit: "slow"
+- id: L45
+  family: risk_premium
+  theme: policy-uncertainty exposure
+  ref: "Brogaard & Detzel (2015), Management Science"
+  mechanism: "Economic policy uncertainty is a priced risk: stocks whose returns co-move with innovations in policy uncertainty carry a different expected return than those that hedge it."
+  sketch: "trailing 120-day beta of market-adjusted returns on changes in policy_uncertainty (smooth the noisy daily index first, e.g. a 5-day mean)"
+  horizon: "months"
+  needs: [ret_1d, policy_uncertainty, mkt_ret_1d]
+  caveat: "The daily index is noisy; the original uses monthly data. State the expected sign from the hedging argument before testing."
+  fit: "slow"
+- id: L46
+  family: momentum
+  theme: momentum depends on the market state
+  ref: "Cooper, Gutierrez & Hameed (2004), Journal of Finance"
+  mechanism: "Overconfidence grows after market gains, so momentum profits appear after UP markets and vanish or reverse after DOWN markets."
+  sketch: "momentum when the trailing 1-3 year market return (sum of mkt_ret_1d) is positive, short-term reversal otherwise: switch the stock-level signal by state"
+  horizon: "months"
+  needs: [close, mkt_ret_1d]
+  caveat: "A market-wide state alone does not rank stocks: it must switch or reweight a stock-level signal. Our dev sample 2013-2018 was mostly an up market."
+  fit: "slow"
+- id: L47
+  family: momentum
+  theme: momentum crashes
+  ref: "Daniel & Moskowitz (2016), Journal of Financial Economics"
+  mechanism: "After market declines and in high volatility, past losers carry high market beta and rebound sharply, so momentum crashes; scaling momentum down when risk is high avoids the crashes."
+  sketch: "12-1 momentum with the losers' side de-emphasised (or the whole signal shrunk toward zero rank) when mkt_vix is high relative to its 1-year median"
+  horizon: "months"
+  needs: [close, mkt_vix, mkt_ret_1d]
+  caveat: "Scaling the whole book by VIX does not change ranks; the stock-level part must change (for example, neutralise the signal to trailing market beta in stress)."
+  fit: "slow"
+- id: L48
+  family: other
+  theme: slow diffusion of oil shocks
+  ref: "Driesprong, Jacobsen & Maat (2008), Journal of Financial Economics"
+  mechanism: "Investors underreact to oil-price changes, so last month's oil move predicts stock returns with a lag, strongest for oil-exposed industries."
+  sketch: "stock's trailing 120-day beta to daily oil_wti changes, times the past 21-day oil change (expected delayed repricing)"
+  horizon: "1 month"
+  needs: [ret_1d, oil_wti]
+  caveat: "Original is about the market index; the cross-sectional version is an extension. An oil-exposure idea was rejected here as a near-duplicate of a Treasury-exposure design: the delayed-diffusion mechanism must be explicit."
+  fit: "weekly to monthly"
+- id: L49
+  family: momentum
+  theme: industries lead the market
+  ref: "Hong, Torous & Valkanov (2007), Journal of Financial Economics"
+  mechanism: "Information diffuses gradually: industry returns lead the broader market and related firms by up to a few weeks."
+  sketch: "past 5-21 day return of the stock's sector ETF (sector_etf_ret) minus the stock's own return: stocks lagging a moving sector catch up"
+  horizon: "weeks"
+  needs: [ret_1d, sector_etf_ret]
+  caveat: "Overlaps with industry momentum (L09) and lead-lag (L10); the ETF-based leader is what is new in v0.3."
+  fit: "weekly"
+- id: L50
+  family: momentum
+  theme: high-volume stocks lead low-volume stocks
+  ref: "Chordia & Swaminathan (2000), Journal of Finance"
+  mechanism: "Prices of heavily traded stocks absorb market-wide news faster; thinly traded stocks follow with a lag."
+  sketch: "lagged sector or market return (sector_ret_1d, mkt_ret_1d over the past week) times the stock's low relative dollar volume rank"
+  horizon: "days to weeks"
+  needs: [ret_1d, dollar_volume, sector_ret_1d, mkt_ret_1d]
+  caveat: "Our universe is the most liquid 300 stocks, so the slow end is thin."
+  fit: "weekly"
+- id: L51
+  family: risk_premium
+  theme: variance risk premium
+  ref: "Bollerslev, Tauchen & Zhou (2009), Review of Financial Studies"
+  mechanism: "The gap between implied and realised variance (the variance risk premium) measures aggregate risk aversion and predicts returns; stocks more exposed to its swings carry that risk."
+  sketch: "market VRP proxy = mkt_vix squared minus trailing realised variance of etf_spy_ret (annualised); score = stock beta to its changes"
+  horizon: "months"
+  needs: [ret_1d, mkt_vix, etf_spy_ret]
+  caveat: "Original is a market-level predictor; the cross-sectional exposure version is an extension and needs care with units."
+  fit: "slow"
+- id: L52
+  family: risk_premium
+  theme: market skewness risk
+  ref: "Chang, Christoffersen & Jacobs (2013), Journal of Financial Economics"
+  mechanism: "Stocks with high sensitivity to innovations in option-implied market skewness earn low returns: they hedge crash risk."
+  sketch: "minus the trailing 120-day beta of market-adjusted stock returns on daily changes in mkt_skew"
+  horizon: "1 month"
+  needs: [ret_1d, mkt_skew, mkt_ret_1d]
+  caveat: "The CBOE SKEW index differs from the paper's skewness measure; the sign of the premium must be argued, not fitted."
+  fit: "slow"
+- id: L53
+  family: risk_premium
+  theme: inflation exposure
+  ref: "Boons, Duarte, de Roon & Szymanowska (2020), Journal of Financial Economics"
+  mechanism: "Stocks' exposure to inflation news is priced, and the sign of that price changes over time with whether inflation is bad news for the economy."
+  sketch: "trailing 120-day beta of market-adjusted returns on changes in infl_breakeven10y"
+  horizon: "months"
+  needs: [ret_1d, infl_breakeven10y, mkt_ret_1d]
+  caveat: "The premium flips sign across regimes; 2013-2018 had low, stable inflation, so expect a weak test."
+  fit: "slow"
+- id: L54
+  family: illiquidity
+  theme: funding liquidity spirals
+  ref: "Brunnermeier & Pedersen (2009), Review of Financial Studies"
+  mechanism: "When funding tightens, liquidity providers cut positions, so illiquid and volatile stocks fall most; after stress eases they recover."
+  sketch: "rise in credit_baa10y over the past month times the stock's illiquidity rank (Amihud), signed for the recovery"
+  horizon: "weeks to months"
+  needs: [ret_1d, dollar_volume, credit_baa10y]
+  caveat: "A theory paper; the cross-sectional test is our construction. Liquidity-risk ideas were often rejected here as near-duplicates: the funding-shock timing must be the mechanism."
+  fit: "weekly to monthly"

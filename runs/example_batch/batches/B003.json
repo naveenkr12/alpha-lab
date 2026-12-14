@@ -1,0 +1,204 @@
+{
+ "batch": 3,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [
+  {
+   "name": "One-Day Bid-Ask Bounce Proxy",
+   "family": "reversal",
+   "mechanism": "A one-day close-to-close move can partly reflect which side of the spread the close lands on, creating a mechanical next-day reversal; the effect should be stronger in stocks with larger typical ranges and absent when closing-price noise is small. Falsify it if the reversal does not concentrate in higher-range names.",
+   "counterparty": "Short-horizon traders and liquidity demanders cross the spread, while market makers earn the spread; the remaining bounce is small and may not survive costs.",
+   "direction_statement": "Fade the latest close-to-close return, scaled by recent typical intraday range; this is a microstructure hypothesis distinct from pressure- or gap-based reversal.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "high",
+   "why_new": "Closest is Abnormal-Volume Intraday Pressure Reversal; this targets close-price bid-ask bounce rather than intraday directional pressure, though the one-day horizon makes costs a major concern.",
+   "formula": "rank_cs(-f.ret_1d / mean_10(f.range_hl))",
+   "n_operations": 3,
+   "id": "B003.S02",
+   "rule_drop": "high expected turnover (cost risk)"
+  },
+  {
+   "name": "Activity-Confirmed Gap Persistence",
+   "family": "overnight_gap",
+   "mechanism": "An opening price change accompanied by unusually high trading activity may reflect overnight information being incorporated by slower participants, with some adjustment continuing; it should be stronger on activity-confirmed gaps and absent on low-activity gaps. Falsify it if the activity-conditioned gap has no positive next-day relative-return relation.",
+   "counterparty": "Investors unable to trade before the open adjust gradually, while liquidity providers accommodate the initial repricing but face adverse-selection risk.",
+   "direction_statement": "Use the latest overnight return weighted by its dollar-volume surprise; this is an information-confirmation hypothesis, not unconditional gap drift.",
+   "features_needed": [
+    "f.overnight_ret",
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "high",
+   "why_new": "Closest is Overnight Gap Drift; this requires contemporaneous activity confirmation rather than relying on the gap alone, but the gap family is crowded and has not passed dev.",
+   "formula": "rank_cs(f.overnight_ret * (f.dollar_volume / mean_20(f.dollar_volume)))",
+   "n_operations": 3,
+   "id": "B003.S08",
+   "rule_drop": "high expected turnover (cost risk)"
+  }
+ ],
+ "screened": [
+  {
+   "name": "Frequent-Winner Disposition Supply",
+   "family": "other",
+   "mechanism": "Investors who sell winning positions too early can create persistent supply in stocks with many recent up sessions; the effect should be stronger after sustained positive-return frequency and absent when returns are mostly flat. Falsify it if up-day frequency has no negative relation to next-day relative returns.",
+   "counterparty": "Behavioral investors repeatedly realize gains, while arbitrageurs face uncertainty about when that selling ends and bear market risk while waiting.",
+   "direction_statement": "A lower fraction of positive daily returns over the past month should predict outperformance; this is a disposition-effect hypothesis, not a claim that ordinary short-term reversal works.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest is Lagged Multi-Session Relative-Return Reversal; this uses the frequency of winning sessions as a realization-propensity proxy, not cumulative returns or a price-reversal event.",
+   "formula": "rank_cs(-mean_20((f.ret_1d > 0).astype(float)))",
+   "n_operations": 4,
+   "id": "B003.S01",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Unrealized-Gain Supply Overhang",
+    "reason": "Positive-return frequency is a plausible but indirect proxy for realized gains; the core disposition-effect selling mechanism substantially overlaps the prior gain-supply idea.",
+    "score": 13.0
+   }
+  },
+  {
+   "name": "Slow Institutional Execution Drift",
+   "family": "momentum",
+   "mechanism": "Large institutions splitting orders over several sessions may leave a gradual price footprint that continues after the latest session; it should be stronger in stocks with persistent multiweek returns and absent after isolated jumps. Falsify it if the multiweek trend does not predict next-day relative returns.",
+   "counterparty": "Liquidity providers and slower investors take the other side before the parent order is complete, but execution risk and adverse selection limit how aggressively they can arbitrage it.",
+   "direction_statement": "Rank stocks by their 20-session adjusted close return, excluding the latest session; this is a familiar momentum mechanism and differs from skipped-recent-return variants by not omitting a recent block.",
+   "features_needed": [
+    "f.close"
+   ],
+   "max_lookback_days": 21,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Skipped-Recent-Return Cross-Sectional Momentum; this tests ordinary gradual order-splitting demand without the skip window, so it is related but not presented as a new momentum discovery.",
+   "formula": "rank_cs(f.close / lag_20(f.close) - 1)",
+   "n_operations": 3,
+   "id": "B003.S03",
+   "screen": {
+    "novelty": 1,
+    "soundness": 4,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Skipped-Recent-Return Cross-Sectional Momentum",
+    "reason": "This is ordinary 20-session price momentum, a near-duplicate of tried intermediate-horizon momentum ideas; removing the skip window is not a new mechanism.",
+    "score": 12.0
+   }
+  },
+  {
+   "name": "Range-Weighted Lottery Salience",
+   "family": "low_vol_lottery",
+   "mechanism": "Retail attention may be drawn to stocks with repeated unusually wide intraday ranges, increasing lottery-like demand and leaving prices temporarily rich; it should be stronger when wide ranges recur and absent for isolated range spikes. Falsify it if persistent range salience does not precede relative underperformance.",
+   "counterparty": "Attention-seeking retail buyers pay up for exciting names, while constrained short sellers may avoid positions with volatile, hard-to-borrow-like risk even though borrow data are unavailable here.",
+   "direction_statement": "Underweight stocks with high average intraday range over the past month; this is a behavioral salience hypothesis, not a generic low-volatility premium.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest is Trailing MAX-Return Lottery Overpricing; this uses repeated intraday range salience rather than extreme close-to-close returns or a single maximum.",
+   "formula": "rank_cs(-mean_20(f.range_hl))",
+   "n_operations": 2,
+   "id": "B003.S04",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Range-Based Volatility-Uncertainty Premium",
+    "reason": "Repeated high range as lottery salience is plausible, but it overlaps prior range-risk and lottery-overpricing mechanisms in a crowded family.",
+    "score": 13.0
+   }
+  },
+  {
+   "name": "Price-Insensitive Turnover Overhang",
+   "family": "close_volume_pressure",
+   "mechanism": "Repeatedly high dollar turnover without commensurate close-to-close movement may indicate attention-driven churning that temporarily inflates demand without durable information; it should be strongest when high activity persists alongside muted returns and absent when activity accompanies sustained repricing. Falsify it if this combination does not predict underperformance.",
+   "counterparty": "Attention-driven traders transact for reasons other than fundamental information, while liquidity providers earn compensation for accommodating the flow; arbitrage is limited by noisy timing and short-horizon costs.",
+   "direction_statement": "Score high-activity, low-absolute-return stocks negatively; this tests speculative churn, not directional close-location pressure.",
+   "features_needed": [
+    "f.dollar_volume",
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Sustained Trading-Participation Expansion; this predicts underperformance only when elevated activity fails to produce price progress, rather than treating rising participation as informative demand.",
+   "formula": "rank_cs(-mean_20(f.dollar_volume / mean_20(f.dollar_volume)) / (mean_20(abs(f.ret_1d)) + 1e-8))",
+   "n_operations": 4,
+   "id": "B003.S05",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 3,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Sustained Trading-Participation Expansion",
+    "reason": "The activity-without-price-progress framing differs somewhat, but remains close to tried high-activity/low-impact and volume-pressure ideas. The nested rolling normalization also adds implementation complexity.",
+    "score": 9.0
+   }
+  },
+  {
+   "name": "Quiet-Range Liquidity Insurance",
+   "family": "risk_premium",
+   "mechanism": "Stocks with persistently narrow intraday ranges may be easier to hold through shocks, so constrained investors can bid them up and leave a lower subsequent return; the effect should be stronger in consistently quiet names and absent when low range is only a brief lull. Falsify it if persistent range differences do not forecast relative returns.",
+   "counterparty": "Risk-constrained investors pay for apparent stability, while investors supplying the opposite exposure require compensation for bearing less predictable tail events.",
+   "direction_statement": "This proposes a negative premium for low recent range, not a prediction that low volatility always wins; the thesis fails if the apparent stability is not priced cross-sectionally.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "low",
+   "why_new": "Closest is Trailing Open-to-Open Low-Volatility Rank; this uses persistent intraday range as a stability-demand proxy, not open-to-open realized return volatility.",
+   "formula": "rank_cs(mean_60(f.range_hl))",
+   "n_operations": 2,
+   "id": "B003.S06",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Range-Based Volatility-Uncertainty Premium",
+    "reason": "A range-level risk premium is essentially the prior range-uncertainty premium, which showed no signal; the quiet-range wording does not change the mechanism.",
+    "score": 11.5
+   }
+  },
+  {
+   "name": "Range-Expansion Risk-Bearing Premium",
+   "family": "risk_premium",
+   "mechanism": "A sustained rise in intraday range may signal that marginal investors need compensation to warehouse unstable positions; it should be stronger when range has recently expanded and absent when ranges are stable or contracting. Falsify it if range expansion does not earn positive next-day relative returns after costs.",
+   "counterparty": "Risk-averse investors reduce exposure to newly unstable names, leaving less constrained investors to absorb risk but demand a premium; limits include rapid regime changes and noisy daily range estimates.",
+   "direction_statement": "Favor stocks whose recent average range exceeds their longer-run average, as a conditional risk-bearing premium rather than a low-volatility signal.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Range-Based Volatility-Uncertainty Premium; this is a change-in-risk exposure hypothesis, not a level-based range premium, though its family has a weak record.",
+   "formula": "rank_cs(mean_10(f.range_hl) / (mean_60(f.range_hl) + 1e-8))",
+   "n_operations": 3,
+   "id": "B003.S07",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Range-Based Volatility-Uncertainty Premium",
+    "reason": "Using a recent-to-longer-run range ratio changes the exposure from a level to an expansion, but retains the same range-based risk-compensation mechanism and is too close to the prior idea.",
+    "score": 9.5
+   }
+  }
+ ],
+ "kept": []
+}

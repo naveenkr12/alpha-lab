@@ -1,0 +1,210 @@
+{
+ "batch": 1,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [
+  {
+   "name": "Gap-Survival Drift",
+   "family": "overnight_gap",
+   "mechanism": "A large overnight repricing that remains directionally intact through the close may reflect information that slower investors incorporate over the next session; expect the effect to be stronger when the gap and intraday return agree, absent after a gap is fully reversed, and falsified if intact gaps do not predict same-direction next-day relative returns.",
+   "counterparty": "Investors who initially underreact to overnight information provide the other side; the effect can persist because overnight news is processed unevenly, although daily turnover and gap risk limit capacity.",
+   "direction_statement": "Favor stocks whose overnight and intraday returns have the same sign and whose intraday move does not erase the gap.",
+   "features_needed": [
+    "f.overnight_ret",
+    "f.intraday_ret"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Persistent Overnight Information Drift and gap-reversal ideas; this is conditional on same-day gap survival, not unconditional gap continuation or reversal.",
+   "formula": "rank(f.overnight_ret * f.intraday_ret)",
+   "n_operations": 2,
+   "id": "B001.S01",
+   "rule_drop": "same name as earlier idea 'Overnight Gap Drift'"
+  },
+  {
+   "name": "Persistent Price-Impact Compensation",
+   "family": "illiquidity",
+   "mechanism": "Stocks that repeatedly move substantially per dollar traded impose greater execution costs on liquidity suppliers and may earn a compensation premium; expect stronger for persistently high-impact names, absent among high-volume low-impact stocks, and falsified if the premium disappears after realistic costs.",
+   "counterparty": "Liquidity-demanding investors pay for immediacy to liquidity suppliers, who require compensation for adverse selection and inventory risk; capacity is limited by the very impact that motivates the signal.",
+   "direction_statement": "Favor stocks with higher trailing absolute close-to-close return per dollar volume, subject to explicit cost testing.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest to Persistent Amihud Illiquidity Premium and Volatility-Adjusted Illiquidity Premium; this is a simple persistence estimate of price impact, with no volatility adjustment or conditional stress event.",
+   "formula": "rank(ts_mean(abs(f.ret_1d) / f.dollar_volume,20))",
+   "n_operations": 4,
+   "id": "B001.S06",
+   "rule_drop": "same name as earlier idea 'Persistent Downside Price-Impact Asymmetry Premium'"
+  }
+ ],
+ "screened": [
+  {
+   "name": "Intraday Directional Efficiency",
+   "family": "momentum",
+   "mechanism": "A directional move that covers much of the day's range may be more likely to reflect informed execution than a similarly sized move with substantial back-and-forth trading; expect stronger prediction on ordinary-range days, absent when the directional move is tiny, and falsified if efficient directional closes do not outperform.",
+   "counterparty": "Slow investors who discount a steady, low-drama move are the counterparty; gradual information diffusion can persist, while daily turnover and noisy single-day estimates constrain arbitrage.",
+   "direction_statement": "Favor positive intraday returns that are large relative to the day's high-low range; penalize negative ones symmetrically.",
+   "features_needed": [
+    "f.intraday_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Smooth-Path Information Diffusion, which was never validly coded; this uses signed return per unit of range, rather than path regularity across sessions.",
+   "formula": "rank(f.intraday_ret / f.range_hl)",
+   "n_operations": 2,
+   "id": "B001.S02",
+   "screen": {
+    "novelty": 3,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "keep",
+    "closest_prior_idea": "Smooth-Path Information Diffusion",
+    "reason": "Signed intraday return scaled by range is a simple directional-efficiency measure, distinct from multi-session path regularity, though still close to prior intraday continuation ideas. Daily signal turnover could make the edge costly.",
+    "score": 12.5
+   }
+  },
+  {
+   "name": "Multi-Session Return Alternation",
+   "family": "reversal",
+   "mechanism": "Repeated alternation in daily return signs may indicate temporary inventory being passed back and forth rather than persistent information; expect stronger for alternating, modest moves, absent for one-way trends, and falsified if alternating paths do not mean-revert over the next open-to-open interval.",
+   "counterparty": "Short-horizon liquidity takers who repeatedly chase each day's move lose to liquidity providers collecting spread and inventory compensation; the edge is limited by execution costs and the risk that apparent alternation becomes a trend.",
+   "direction_statement": "Favor stocks with a negative average daily return over the recent window, while recognizing this is a deliberately simple test of serial reversal.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 5,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Lagged Multi-Session Relative-Return Reversal; the proposed mechanism is repeated sign alternation and inventory transfer, not simply fading cumulative relative performance.",
+   "formula": "-rank(ts_mean(f.ret_1d,5))",
+   "n_operations": 3,
+   "id": "B001.S03",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 5,
+    "verdict": "drop",
+    "closest_prior_idea": "Lagged Multi-Session Relative-Return Reversal",
+    "reason": "This is essentially the same five-day return-reversal mechanism and formula as the prior idea, which had no signal; daily reversal exposure also risks high trading costs.",
+    "score": 8.5
+   }
+  },
+  {
+   "name": "Quiet-Open Information Catch-Up",
+   "family": "momentum",
+   "mechanism": "A close-to-close gain concentrated in the overnight component, with little intraday reversal, may be incorporated gradually by investors who do not trade at the open; expect stronger when the gap is large relative to the stock's usual daily range, absent when intraday trading rejects the move, and falsified if the surviving gap has no next-day continuation.",
+   "counterparty": "Investors slow to update after overnight repricing are the counterparty; limited attention and reluctance to trade immediately after a gap can let the effect persist, but gap risk and turnover constrain arbitrage.",
+   "direction_statement": "Favor positive overnight returns that are large relative to the stock's trailing typical range, and the converse for negative gaps.",
+   "features_needed": [
+    "f.overnight_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Daytime Information Catch-Up After Overnight Opposition and overnight-drift ideas; this tests gap magnitude relative to the stock's own normal range, not opposition between overnight and daytime returns.",
+   "formula": "rank(f.overnight_ret / ts_mean(f.range_hl,20))",
+   "n_operations": 3,
+   "id": "B001.S04",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Normalized Overnight-Drift Continuation",
+    "reason": "Scaling the overnight gap by typical range is a close variant of already-tried normalized overnight drift, in a crowded family with no dev pass.",
+    "score": 9.5
+   }
+  },
+  {
+   "name": "Range-Without-Progress Uncertainty Discount",
+   "family": "low_vol_lottery",
+   "mechanism": "A wide intraday range with little net close-to-open progress signals unresolved disagreement and costly uncertainty rather than a directional lottery payoff; expect weaker subsequent returns for these names, stronger when the pattern persists, absent on narrow-range days, and falsified if high-range/no-progress stocks do not underperform.",
+   "counterparty": "Investors who mistake activity and dramatic price swings for opportunity overpay for uncertain names; limits to arbitrage are the risk of further jumps and the difficulty of shorting volatile stocks.",
+   "direction_statement": "Penalize stocks with persistently wide ranges relative to their absolute intraday return.",
+   "features_needed": [
+    "f.range_hl",
+    "f.intraday_ret"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest to Range-Based Volatility-Uncertainty Premium and lottery-demand ideas; this targets range unaccompanied by directional progress, rather than unconditional volatility or extreme returns.",
+   "formula": "-rank(ts_mean(f.range_hl / (abs(f.intraday_ret) + 0.001),20))",
+   "n_operations": 4,
+   "id": "B001.S05",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Range-Based Volatility-Uncertainty Premium",
+    "reason": "The range-without-progress uncertainty discount repeats the prior range-based uncertainty mechanism. Rolling smoothing is simple and may lower turnover, but does not make the thesis novel.",
+    "score": 10.0
+   }
+  },
+  {
+   "name": "Intraday Range Expansion Follow-Through",
+   "family": "other",
+   "mechanism": "A range expansion accompanied by a close in the direction of the open-to-close move can trigger clustered stop orders that continue executing into the next session; expect stronger when today's range exceeds its own recent norm, absent when the close reverses the move, and falsified if expansion-and-follow-through does not predict continuation.",
+   "counterparty": "Investors placing stop orders around recent price boundaries are forced to trade after the initial move; the effect can persist through staggered execution but is vulnerable to reversals and costs.",
+   "direction_statement": "Favor signed intraday returns when the day's range is unusually large relative to its recent baseline.",
+   "features_needed": [
+    "f.intraday_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest to Compressed-Range Boundary Breakout and Wide-Range Close-Pressure Continuation; this tests range expansion against the stock's own recent baseline and attributes continuation to stop execution, not compressed-range release or close-location pressure.",
+   "formula": "rank(f.intraday_ret * f.range_hl / ts_mean(f.range_hl,20))",
+   "n_operations": 4,
+   "id": "B001.S07",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Wide-Range Close-Pressure Continuation",
+    "reason": "Range expansion multiplied by signed intraday return is a close variant of prior wide-range directional continuation and compressed-range breakout ideas; the stop-flow rationale is plausible but not sufficiently distinct.",
+    "score": 9.5
+   }
+  },
+  {
+   "name": "Persistent Overnight-Range Risk Compensation",
+   "family": "risk_premium",
+   "mechanism": "Stocks whose overnight gaps are repeatedly large relative to their daytime ranges expose holders to repricing when cash markets are closed, a risk some investors may avoid; expect stronger for persistent overnight-dominant risk, absent when overnight gaps are small, and falsified if the exposure does not earn a relative premium.",
+   "counterparty": "Investors constrained from monitoring or hedging overnight exposures avoid these stocks, leaving risk-bearing investors to hold them; limits to arbitrage include jump risk and the inability to hedge individual names continuously.",
+   "direction_statement": "Favor stocks with a high trailing ratio of absolute overnight moves to intraday ranges.",
+   "features_needed": [
+    "f.overnight_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest to Overnight Share of Realized Risk Premium and Idiosyncratic Overnight Gap-Tail Risk Premium; this is a persistent relative exposure ratio, not a gap-tail or total overnight-variance measure.",
+   "formula": "rank(ts_mean(abs(f.overnight_ret) / (f.range_hl + 0.001),20))",
+   "n_operations": 4,
+   "id": "B001.S08",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Overnight Share of Realized Risk Premium",
+    "reason": "The persistent overnight-to-intraday risk ratio repeats the prior overnight risk-share premium, despite using a slightly different denominator. Its smoothed exposure likely has low turnover.",
+    "score": 10.0
+   }
+  }
+ ],
+ "kept": [
+  "B001.S02"
+ ]
+}

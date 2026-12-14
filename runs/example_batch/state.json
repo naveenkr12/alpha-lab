@@ -1,0 +1,78 @@
+{
+ "budget": {
+  "tokens_in": 179123,
+  "tokens_out": 114774,
+  "tokens_total": 293897,
+  "llm_calls": 46,
+  "tool_calls": 14,
+  "val_accesses": 0,
+  "elapsed_sec": 1168.4,
+  "by_role": {
+   "sketch": {
+    "calls": 7,
+    "tokens_in": 29836,
+    "tokens_out": 40911
+   },
+   "screen": {
+    "calls": 7,
+    "tokens_in": 40156,
+    "tokens_out": 11039
+   },
+   "hypothesis": {
+    "calls": 10,
+    "tokens_in": 42173,
+    "tokens_out": 32308
+   },
+   "critic_thesis": {
+    "calls": 8,
+    "tokens_in": 36794,
+    "tokens_out": 9101
+   },
+   "implement": {
+    "calls": 9,
+    "tokens_in": 20890,
+    "tokens_out": 18152
+   },
+   "critic_results": {
+    "calls": 5,
+    "tokens_in": 9274,
+    "tokens_out": 3263
+   }
+  },
+  "limits": {
+   "tokens": 400000,
+   "tool_calls": 300,
+   "seconds": 3600,
+   "validation_accesses": 6
+  }
+ },
+ "fps": {
+  "e2f9114473f52e2f": "C002",
+  "46e46934c34dce9b": "C004",
+  "54875b47a6effed4": "C005",
+  "9fff592f5fd55b86": "C007",
+  "d3d16b181b4f57c3": "C008"
+ },
+ "revisions_by_root": {},
+ "dev_trial_sharpes": [
+  -0.15823938988577704,
+  -0.27287974632105133,
+  -0.2648941417322064,
+  -0.17418177079993227,
+  -0.49585135079302106
+ ],
+ "new_ideas": 8,
+ "dup_streak": 0,
+ "llm_fail_streak": 0,
+ "max_new": 8,
+ "rank_ids": [
+  "C002",
+  "C004",
+  "C005",
+  "C007",
+  "C008"
+ ],
+ "pending_revisions": [],
+ "idea_queue": [],
+ "batch_no": 7
+}

@@ -1,0 +1,61 @@
+EARLIER RUNS (real-data runs of this same protocol). Do NOT re-propose these ideas or trivial re-wordings: a repeat teaches nothing. Use the scoreboard to prefer families that are untried or that came closest; avoid families where many ideas showed no signal. Learn from WHY each idea failed.
+SCOREBOARD BY MECHANISM FAMILY:
+- Overnight / gap effects: 15 tried, 6 backtested, 0 passed dev | best t=+1.7 (Smoothed Gap-Orthogonalized Intraday Pressure Reversal) -> crowded: many tries, no pass; only a genuinely new angle
+- Short-term reversal: 10 tried, 7 backtested, 0 passed dev | best t=+2.2 (Abnormal-Volume Intraday Pressure Reversal) -> came close (t>=2): a substantively different variant may be worth it
+- Momentum / drift / continuation: 14 tried, 10 backtested, 1 passed dev | best t=+2.5 (Skipped-Recent-Return Cross-Sectional Momentum) -> has a dev pass: a distinct variant may be worth it
+- Low-volatility / lottery demand: 16 tried, 9 backtested, 0 passed dev | best t=+2.4 (Volatility-Targeting Deleveraging Shock) -> came close (t>=2): a substantively different variant may be worth it
+- Illiquidity / price-impact premium: 8 tried, 5 backtested, 0 passed dev | best t=+1.8 (Persistent Amihud Illiquidity Premium) -> crowded: many tries, no pass; only a genuinely new angle
+- Close-location / volume pressure: 5 tried, 5 backtested, 0 passed dev | best t=+0.6 (Quiet-Range Absorption of Sell Supply) -> crowded, no signal: avoid
+- Risk premia (beta, downside, tail): 4 tried, 2 backtested, 0 passed dev | best t=+0.1 (Idiosyncratic Downside-Semivariance Premium) -> crowded, no signal: avoid
+- Other / unusual: 2 tried, 1 backtested, 0 passed dev | best t=+1.4 (Whole-Dollar Barrier Proximity) -> lightly explored
+CLOSEST MISSES (highest dev t):
+- Skipped-Recent-Return Cross-Sectional Momentum (abl_nocritic:C008) t=+2.5: passed dev gates; validation FAIL
+- Volatility-Targeting Deleveraging Shock (xmem_1:C004) t=+2.4: t 2.37 < 2.50; net Sharpe -1.50 <= 0.00; gross Sharpe +0.62 but net -1.50
+- Volatility-Adjusted Illiquidity Premium (real_b_v2critic:C006) t=+2.2: t 2.23 < 2.50
+WHAT EACH DIAGNOSIS MEANS FOR YOUR NEXT IDEA:
+- unsound_thesis: the mechanism itself was judged unsound or not new before any code was written
+- no_signal: no predictive power at this horizon; do not retry this mechanism with a cosmetic tweak
+- cost_kill: real gross signal eaten by trading costs; a slower or smoothed version with lower turnover might survive
+- low_coverage: too few stocks had a value; avoid long look-backs or sparse fields, keep coverage >= 80%
+- unstable_across_years: worked in only a few years; likely regime-specific
+- wrong_sign: significant in the OPPOSITE direction; only the reverse mechanism could be worth a thesis
+- promising: passed dev gates
+EARLIER IDEAS (newest first):
+- Quiet-Range Absorption of Sell Supply [no_signal] -> failed dev gates: t 0.58 < 2.50; net Sharpe -0.16 <= 0.00; gross Sharpe +0.56 but net -0.16
+- Daytime Information Catch-Up After Overnight Opposition [coding_bug] -> code never valid
+- Persistent Return-Path Regularity Discount [coding_bug] -> code never valid
+- Intraday-Excursion Lottery Demand [coding_bug] -> code never valid
+- Quiet-Session Attention Catch-Up [no_signal] -> failed dev gates: t -0.81 < 2.50; net Sharpe -6.12 <= 0.00
+- Fading Forced-Seller Exhaustion [coding_bug] -> code never valid
+- Smooth-Path Information Diffusion [coding_bug] -> code never valid
+- Nominal-Price Unit-Bias Discount [coding_bug] -> code never valid
+- Unpredictable Trading-Activity Risk Premium [no_signal] -> failed dev gates: t -0.29 < 2.50; net Sharpe -1.13 <= 0.00; gross Sharpe +0.41 but net -1.13
+- Market-Volatility-Innovation Beta Premium [no_signal] -> failed dev gates: t -0.65 < 2.50; net Sharpe -0.67 <= 0.00
+- Inferred Cash-Distribution Yield Premium [no_signal] -> failed dev gates: t -1.64 < 2.50; net Sharpe -0.76 <= 0.00
+- Persistent Downside Price-Impact Asymmetry Premium [coding_bug] -> code never valid
+- Liquidity-Replenishment Fragility Premium [no_signal] -> failed dev gates: t -0.10 < 2.50; net Sharpe -1.30 <= 0.00
+- Excess Joint-Downside Tail Exposure Premium [low_coverage] -> failed dev gates
+- Conditional Liquidity-Impact Fragility Premium [cost_kill] -> failed dev gates: t 1.72 < 2.50; net Sharpe -1.08 <= 0.00; gross Sharpe +0.77 but net -1.08
+- Skipped-Recent Return-Sign Persistence [unsound_thesis] -> thesis rejected: critic: Reject for near-duplication with the prior skipped-recent cross-sectional momentum thesis, rather than for an unsound mechanism or implementation defe
+- Cross-Sectional Dispersion-Shock Downside Exposure Premium [unsound_thesis] -> thesis rejected: critic: Sign the exposure score consistently with the thesis: greater downside sensitivity must receive a higher numeric score. As written, using the raw aver
+- Unrealized-Gain Supply Overhang [low_coverage] -> failed dev gates
+- Ex-Dividend Clientele-Unwind Rebound [no_signal] -> failed dev gates: t -1.15 < 2.50; net Sharpe -2.71 <= 0.00
+- Range-Based Volatility-Uncertainty Premium [no_signal] -> failed dev gates: t 0.45 < 2.50; net Sharpe -0.91 <= 0.00; gross Sharpe +0.18 but net -0.91
+- Cumulative Signed-Volume Information Drift [unsound_thesis] -> thesis rejected: critic: Near-duplicates the prior abnormal-volume-weighted one-day momentum signal; the rolling window and sign-only return transform do not establish a genui
+- Idiosyncratic Overnight Gap-Tail Risk Premium [unsound_thesis] -> thesis rejected: critic: Reject for near-duplication with the prior Idiosyncratic Downside-Semivariance Premium; the overnight-tail variant does not change the underlying risk
+- Market-Coskewness Risk Compensation [no_signal] -> failed dev gates: t 1.04 < 2.50
+- Correlated-Peer Return Diffusion [no_signal] -> failed dev gates: t 0.49 < 2.50; net Sharpe -2.68 <= 0.00; gross Sharpe +0.43 but net -2.68
+- Relative Tick-Burden Liquidity Compensation [no_signal] -> failed dev gates: t 1.66 < 2.50
+- Momentum-Residualized 52-Week-High Anchoring [no_signal] -> failed dev gates: t -0.39 < 2.50; net Sharpe -0.95 <= 0.00
+- Idiosyncratic Downside-Semivariance Premium [no_signal] -> failed dev gates: t 0.12 < 2.50
+- Overnight Share of Realized Risk Premium [no_signal] -> failed dev gates: t -1.17 < 2.50; net Sharpe -1.21 <= 0.00
+- Selective Volatility-Targeting Deleveraging Events [unsound_thesis] -> thesis rejected: critic: Reject for near-duplication of the existing volatility-targeting deleveraging thesis, not for an unsupported direction or feasibility defect.
+- Volatility-Targeting Deleveraging Shock [cost_kill] -> sent back for revision: t 2.37 < 2.50; net Sharpe -1.50 <= 0.00; gross Sharpe +0.62 but net -1.50
+- Systematic Liquidity-Stress Exposure Premium [low_coverage] -> failed dev gates
+- Downside Overnight Market-Beta Premium [unsound_thesis] -> thesis rejected: critic: Rejecting for duplication with prior C001; the downside-conditional estimation refinement does not make this a genuinely distinct thesis.
+- Overnight Market-Beta Risk Premium [no_signal] -> failed dev gates: t 0.35 < 2.50
+- Lagged Multi-Session Relative-Return Reversal [no_signal] -> failed dev gates: t 1.03 < 2.50; net Sharpe -1.20 <= 0.00; gross Sharpe +0.76 but net -1.20
+- Residualized Wick-Rejection Reversal [no_signal] -> failed dev gates: t -0.57 < 2.50; net Sharpe -4.70 <= 0.00
+- Abnormal-Volume-Weighted One-Day Momentum [no_signal] -> failed dev gates: t -1.96 < 2.50; net Sharpe -4.61 <= 0.00
+- Trailing Open-to-Open Low-Volatility Rank [no_signal] -> failed dev gates: t -0.06 < 2.50; net Sharpe -0.51 <= 0.00
+ALSO TRIED EARLIER (names only): Risk-Adjusted Intermediate Momentum; Compressed-Range Directional Release; Normalized Overnight-Drift Continuation; Smoothed Gap-Orthogonalized Intraday Pressure Reversal; Gap-Orthogonalized Intraday Pressure Reversal; Skipped-Recent-Return Cross-Sectional Momentum; Sustained Trading-Participation Expansion; Broad-Selloff Beta-Amplification Rebound; High-Turnover Low-Impact Close Pressure; Compressed-Range Boundary Breakout; Residual-Volatility Discount; Gap-Filtered High-Activity Intraday Pressure Reversal; Persistent Amihud Illiquidity Premium; Skip-Recent Intermediate Price Momentum; Lottery-Skewness Aversion; Liquidity-Impact Intraday Reversal; Rejected Overnight Gap Reversal; High-Volume Close-Location Pressure; Whole-Dollar Barrier Proximity; Intermediate-Horizon Price Momentum; Volatility-Adjusted Illiquidity Premium; Slow Cross-Sectional Low-Volatility Premium; Abnormal-Volume Intraday Pressure Reversal; Overnight Gap Drift; Volatility-Scaled Five-Day Reversal; Wide-Range Close-Pressure Continuation; Persistent Liquidity-Drought Risk Premium; Trailing MAX-Return Lottery Overpricing; Lagged Intermediate-Horizon Price Momentum; Low-Volatility Demand Premium; Persistent Overnight Information Drift; Persistent High-Volume Close Pressure; Abnormal-Impact Short-Term Reversal; Rejected Overnight-Gap Inventory Unwind

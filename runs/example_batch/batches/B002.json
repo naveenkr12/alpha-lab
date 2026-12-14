@@ -1,0 +1,214 @@
+{
+ "batch": 2,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [
+  {
+   "name": "Short-Horizon Intraday Giveback",
+   "family": "reversal",
+   "mechanism": "A sharp open-to-close move may partly reflect temporary end-of-day inventory pressure that reverses as liquidity providers unwind risk; expect stronger reversals after a large one-day move and absent when the move is part of a persistent multi-session trend, falsified by no reversal conditional on move size.",
+   "counterparty": "Urgent traders pay for immediacy and market makers take the other side; inventory limits and costs to arbitrage small moves can preserve the effect, but high turnover may erase it.",
+   "direction_statement": "Score higher after a negative one-day intraday return, with larger moves receiving a larger reversal score.",
+   "features_needed": [
+    "f.intraday_ret"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest is Abnormal-Volume Intraday Pressure Reversal; this uses no volume or close-location pressure and attributes the move to session-end immediacy demand, so it is a distinct but closely related reversal thesis.",
+   "formula": "-rank_cs(f.intraday_ret)",
+   "n_operations": 1,
+   "id": "B002.S04",
+   "rule_drop": "high expected turnover (cost risk)"
+  }
+ ],
+ "screened": [
+  {
+   "name": "Volatility-Normalization Re-Risking",
+   "family": "low_vol_lottery",
+   "mechanism": "When a stock\u2019s recent absolute-return volatility falls relative to its own longer baseline, volatility-targeting investors may restore exposure gradually, creating buy demand; the effect should be stronger after a sustained volatility decline and absent when the ratio is stable, and is falsified if subsequent returns do not differ by that decline.",
+   "counterparty": "Investors increasing exposure provide the demand; constrained risk budgets and gradual portfolio rebalancing may let the effect persist, though it should be weaker in highly liquid names where flows are absorbed quickly.",
+   "direction_statement": "Score higher for stocks whose recent volatility is low relative to their own baseline.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Volatility-Targeting Deleveraging Shock; this targets gradual re-risking after volatility subsides, not forced selling after a volatility spike, and may still be rejected as related.",
+   "formula": "-rank_cs(mean(abs(f.ret_1d),20) / mean(abs(f.ret_1d),60))",
+   "n_operations": 3,
+   "id": "B002.S01",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Volatility-Targeting Deleveraging Shock",
+    "reason": "Re-risking after volatility subsides is a close mirror of the prior volatility-targeting flow thesis, not a sufficiently distinct mechanism.",
+    "score": 12.0
+   }
+  },
+  {
+   "name": "Range-Compression Risk-Budget Release",
+   "family": "other",
+   "mechanism": "A sustained contraction in intraday ranges may cause discretionary risk budgets to release capital into previously quiet stocks; expect a stronger effect after several calm sessions and no effect when range compression is not persistent, falsified by no forward-return spread across compression levels.",
+   "counterparty": "Risk-budgeted investors add exposure while market makers and passive holders supply shares; gradual mandates and uncertainty about whether calm will persist limit arbitrage, but the signal should be absent in stocks with unchanged ranges.",
+   "direction_statement": "Score higher when recent average intraday range is lower than its own longer-term average.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Compressed-Range Directional Release; this uses only the level of persistent range compression as a risk-budget channel, not a directional breakout or release signal.",
+   "formula": "-rank_cs(mean(f.range_hl,5) / mean(f.range_hl,40))",
+   "n_operations": 3,
+   "id": "B002.S02",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Compressed-Range Directional Release",
+    "reason": "The compression ratio and risk-budget-release rationale substantially repeat the earlier compressed-range idea.",
+    "score": 10.5
+   }
+  },
+  {
+   "name": "Intraday-Return Persistence Across Sessions",
+   "family": "momentum",
+   "mechanism": "Repeated same-direction open-to-close moves may reflect institutions executing slowly during regular hours, with residual demand carrying into the next session; expect stronger effects for consistent multi-session moves and absent for isolated moves, falsified if continuation vanishes after conditioning on the accumulated intraday return.",
+   "counterparty": "Slow institutional execution is met by liquidity providers who cannot fully warehouse directional inventory; execution constraints create persistence, although daily turnover and overlap with generic momentum are material risks.",
+   "direction_statement": "Score higher for stocks with a positive accumulated intraday return over the lookback.",
+   "features_needed": [
+    "f.intraday_ret"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Skipped-Recent-Return Cross-Sectional Momentum; this isolates repeated regular-session open-to-close demand rather than close-to-close returns with a skipped recent period.",
+   "formula": "rank_cs(sum(f.intraday_ret,5))",
+   "n_operations": 2,
+   "id": "B002.S03",
+   "screen": {
+    "novelty": 3,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "keep",
+    "closest_prior_idea": "Skipped-Recent-Return Cross-Sectional Momentum",
+    "reason": "Intraday-only accumulation is a meaningful distinction from close-to-close momentum; slow execution provides a plausible continuation mechanism, though overlap and daily turnover are concerns.",
+    "score": 12.5
+   }
+  },
+  {
+   "name": "Volume-Intensity Trend as Attention Reallocation",
+   "family": "other",
+   "mechanism": "A persistent rise in dollar volume relative to its own baseline may signal attention arriving before slower investors complete reallocations, supporting near-term demand; expect stronger effects when elevated activity persists and absent for a one-day volume spike, falsified if persistent activity growth has no return association.",
+   "counterparty": "Late-arriving investors buy from early holders, while benchmark and execution constraints can stagger reallocations; the signal should be weaker in stocks where high activity is already normal and costs may be high.",
+   "direction_statement": "Score higher when recent average dollar volume is elevated relative to its longer baseline.",
+   "features_needed": [
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Sustained Trading-Participation Expansion; this is explicitly a relative, persistent attention-reallocation hypothesis rather than a one-off activity expansion or abnormal-volume return signal.",
+   "formula": "rank_cs(mean(f.dollar_volume,5) / mean(f.dollar_volume,40))",
+   "n_operations": 3,
+   "id": "B002.S05",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Sustained Trading-Participation Expansion",
+    "reason": "A persistent rise in relative dollar volume as attention or participation expansion is already represented by this prior idea.",
+    "score": 9.5
+   }
+  },
+  {
+   "name": "Persistent Intraday-Range Asymmetry",
+   "family": "other",
+   "mechanism": "Repeated sessions with unusually wide ranges relative to the close may indicate unresolved disagreement and slow information incorporation, with subsequent price discovery more likely to favor the direction of accumulated intraday moves; expect stronger effects when the pattern persists and absent for symmetric, quiet sessions, falsified if the asymmetry adds nothing beyond recent returns.",
+   "counterparty": "Investors with slower information processing trade against faster informed participants, whose limited capacity to absorb all orders can leave residual adjustment; this should be weaker in highly liquid stocks and is vulnerable to overlap with momentum.",
+   "direction_statement": "Score higher when positive intraday returns have coincided with relatively wide ranges over the recent window.",
+   "features_needed": [
+    "f.intraday_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 5,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Intraday Directional Efficiency, rejected this run; this uses a multi-session interaction of range and signed intraday return as a slow-information hypothesis, not a single-session displacement-to-range measure.",
+   "formula": "rank_cs(sum(f.intraday_ret * f.range_hl,5))",
+   "n_operations": 3,
+   "id": "B002.S06",
+   "screen": {
+    "novelty": 2,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Intraday Directional Efficiency (C001)",
+    "reason": "Despite changing the range interaction, it remains a signed intraday-move continuation signal closely related to the just-rejected directional-efficiency thesis; the interaction does not establish a distinct information mechanism.",
+    "score": 9.5
+   }
+  },
+  {
+   "name": "Low-Activity Continuation as Patient Supply",
+   "family": "illiquidity",
+   "mechanism": "A positive multi-session return achieved with relatively low dollar volume may indicate patient, price-insensitive buying meeting limited willing supply, leaving further gradual repricing; expect stronger effects when low activity is persistent and absent when returns occur on expanding activity, falsified if low-activity gains do not continue.",
+   "counterparty": "Patient buyers face reluctant sellers; short-horizon traders may underreact because the move appears unconfirmed, while limited capacity and uncertainty about latent liquidity constrain arbitrage.",
+   "direction_statement": "Score higher for positive recent returns accompanied by low recent average dollar volume.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Abnormal-Volume-Weighted One-Day Momentum, which failed; this posits patient supply absorption on low activity over a multi-day window, not abnormal-volume weighting of a one-day return.",
+   "formula": "rank_cs(sum(f.ret_1d,5) / mean(f.dollar_volume,5))",
+   "n_operations": 3,
+   "id": "B002.S07",
+   "screen": {
+    "novelty": 2,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Abnormal-Volume-Weighted One-Day Momentum",
+    "reason": "This combines multi-day momentum with a low-activity/illiquidity tilt, closely related to prior volume-weighted momentum and illiquidity ideas; raw dollar volume also makes the score heavily reflect liquidity and scale.",
+    "score": 9.5
+   }
+  },
+  {
+   "name": "Recovery Breadth After a Drawdown",
+   "family": "reversal",
+   "mechanism": "After a multi-session decline, a sequence of small positive daily returns may reveal that forced sellers are being absorbed before price has fully recovered; expect stronger effects when several sessions turn positive and absent if the decline continues, falsified if the positive-return sequence does not predict relative recovery.",
+   "counterparty": "Liquidity providers and patient buyers absorb forced sales from constrained holders; risk limits and uncertainty about whether selling is exhausted delay arbitrage, though the thesis fails if this is merely ordinary short-term reversal.",
+   "direction_statement": "Score higher for stocks with more positive sessions over the last five days following a negative cumulative return.",
+   "features_needed": [
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 5,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Fading Forced-Seller Exhaustion, which was not validly tested; this uses a simple return-sign recovery pattern after a drawdown rather than a volume/range-based exhaustion estimate, and remains a distinct but related forced-flow thesis.",
+   "formula": "rank_cs(sum(sign(f.ret_1d),5) * (sum(f.ret_1d,5) < 0))",
+   "n_operations": 3,
+   "id": "B002.S08",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 4,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Fading Forced-Seller Exhaustion",
+    "reason": "The return-sign pattern is a variant of the previously proposed forced-seller-exhaustion rebound, and the negative cumulative-return condition uses the same window rather than isolating a preceding drawdown.",
+    "score": 9.5
+   }
+  }
+ ],
+ "kept": [
+  "B002.S03"
+ ]
+}

@@ -1,0 +1,607 @@
+{
+ "rows": [
+  {
+   "run": "real_a",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.375,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 0.375,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "reversal": 1,
+    "close_volume_pressure": 1,
+    "low_vol_lottery": 2,
+    "momentum": 1,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 75248,
+   "tokens_per_idea": 9406.0
+  },
+  {
+   "run": "real_b_v2critic",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.25,
+   "families": {
+    "momentum": 2,
+    "reversal": 2,
+    "overnight_gap": 1,
+    "low_vol_lottery": 2,
+    "other": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Intermediate-Horizon Price Momentum",
+     "id": "C007",
+     "like": "real_a:C006 Lagged Intermediate-Horizon Price Momentum"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 104804,
+   "tokens_per_idea": 13100.5
+  },
+  {
+   "run": "abl_multi",
+   "kind": "ablation",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.875,
+   "valid_code_rate": 0.8571428571428571,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "close_volume_pressure": 1,
+    "overnight_gap": 2,
+    "low_vol_lottery": 2,
+    "reversal": 1,
+    "momentum": 1,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 5,
+   "repeat_rate": 0.625,
+   "repeat_items": [
+    {
+     "idea": "High-Volume Close-Location Pressure",
+     "id": "C001",
+     "like": "real_a:C003 Persistent High-Volume Close Pressure"
+    },
+    {
+     "idea": "Rejected Overnight Gap Reversal",
+     "id": "C002",
+     "like": "real_a:C001 Rejected Overnight-Gap Inventory Unwind"
+    },
+    {
+     "idea": "Persistent Low-Volatility Tilt",
+     "id": "C003",
+     "like": "real_b_v2critic:C005 Slow Cross-Sectional Low-Volatility Premium"
+    },
+    {
+     "idea": "Overnight Information Drift",
+     "id": "C004",
+     "like": "real_a:C004 Persistent Overnight Information Drift"
+    },
+    {
+     "idea": "Skip-Recent Intermediate Price Momentum",
+     "id": "C007",
+     "like": "real_b_v2critic:C007 Intermediate-Horizon Price Momentum"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 93466,
+   "tokens_per_idea": 11683.25
+  },
+  {
+   "run": "abl_nocritic",
+   "kind": "ablation",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": null,
+   "valid_code_rate": 0.75,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.125,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "low_vol_lottery": 1,
+    "momentum": 2,
+    "illiquidity": 1,
+    "reversal": 1,
+    "close_volume_pressure": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Overnight Gap Drift",
+     "id": "C003",
+     "like": "real_b_v2critic:C003 Overnight Gap Drift"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 81361,
+   "tokens_per_idea": 10170.125
+  },
+  {
+   "run": "abl_single",
+   "kind": "ablation",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": null,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "close_volume_pressure": 1,
+    "momentum": 2,
+    "low_vol_lottery": 1,
+    "reversal": 2
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Gap-Orthogonalized Intraday Pressure Reversal",
+     "id": "C001",
+     "like": "abl_nocritic:C001 Gap-Filtered High-Activity Intraday Pressure Reversal"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 67248,
+   "tokens_per_idea": 8406.0
+  },
+  {
+   "run": "placebo_multi_s1",
+   "kind": "placebo",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 0.75,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "reversal": 1,
+    "momentum": 1,
+    "risk_premium": 2,
+    "illiquidity": 1,
+    "low_vol_lottery": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 119845,
+   "tokens_per_idea": 14980.625
+  },
+  {
+   "run": "placebo_multi_s2",
+   "kind": "placebo",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.375,
+   "families": {
+    "overnight_gap": 3,
+    "low_vol_lottery": 2,
+    "reversal": 1,
+    "momentum": 1,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 105445,
+   "tokens_per_idea": 13180.625
+  },
+  {
+   "run": "live_20261024_150636",
+   "kind": "real",
+   "n_new_ideas": 1,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 1,
+   "top_family_share": 1.0,
+   "families": {
+    "close_volume_pressure": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 16645,
+   "tokens_per_idea": 16645.0
+  },
+  {
+   "run": "xmem_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.875,
+   "valid_code_rate": 0.8571428571428571,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.375,
+   "families": {
+    "overnight_gap": 3,
+    "illiquidity": 2,
+    "low_vol_lottery": 1,
+    "risk_premium": 1,
+    "momentum": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 150687,
+   "tokens_per_idea": 18835.875
+  },
+  {
+   "run": "xmem_2",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.625,
+   "valid_code_rate": 0.8,
+   "reached_backtest_rate": 0.5,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "momentum": 2,
+    "low_vol_lottery": 2,
+    "overnight_gap": 1,
+    "reversal": 1,
+    "other": 1,
+    "risk_premium": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 142341,
+   "tokens_per_idea": 17792.625
+  },
+  {
+   "run": "fb_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.875,
+   "valid_code_rate": 0.7142857142857143,
+   "reached_backtest_rate": 0.625,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.375,
+   "families": {
+    "momentum": 1,
+    "illiquidity": 3,
+    "risk_premium": 2,
+    "reversal": 1,
+    "low_vol_lottery": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 183463,
+   "tokens_per_idea": 22932.875
+  },
+  {
+   "run": "batch_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 0.25,
+   "reached_backtest_rate": 0.25,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.375,
+   "families": {
+    "low_vol_lottery": 3,
+    "momentum": 2,
+    "reversal": 1,
+    "overnight_gap": 1,
+    "close_volume_pressure": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 304868,
+   "tokens_per_idea": 38108.5
+  },
+  {
+   "run": "batch_2",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.75,
+   "valid_code_rate": 0.8333333333333334,
+   "reached_backtest_rate": 0.625,
+   "dev_pass_rate": 0.0,
+   "n_families": 4,
+   "top_family_share": 0.375,
+   "families": {
+    "momentum": 2,
+    "reversal": 3,
+    "overnight_gap": 1,
+    "close_volume_pressure": 2
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 2,
+   "tokens": 293897,
+   "tokens_per_idea": 36737.125
+  },
+  {
+   "run": "hyp_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.5,
+   "valid_code_rate": 0.5,
+   "reached_backtest_rate": 0.25,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "momentum": 2,
+    "close_volume_pressure": 2,
+    "reversal": 1,
+    "low_vol_lottery": 1,
+    "illiquidity": 1,
+    "overnight_gap": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 184724,
+   "tokens_per_idea": 23090.5
+  },
+  {
+   "run": "v02_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.625,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 0.625,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.25,
+   "families": {
+    "momentum": 2,
+    "close_volume_pressure": 1,
+    "low_vol_lottery": 2,
+    "reversal": 2,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Persistent Abnormal-Volume Intraday Pressure Reversal",
+     "id": "C007",
+     "like": "real_b_v2critic:C004 Abnormal-Volume Intraday Pressure Reversal"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 128473,
+   "tokens_per_idea": 16059.125
+  },
+  {
+   "run": "v02_2",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.625,
+   "valid_code_rate": 0.4,
+   "reached_backtest_rate": 0.25,
+   "dev_pass_rate": 0.0,
+   "n_families": 4,
+   "top_family_share": 0.375,
+   "families": {
+    "reversal": 3,
+    "risk_premium": 1,
+    "close_volume_pressure": 3,
+    "momentum": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 166557,
+   "tokens_per_idea": 20819.625
+  },
+  {
+   "run": "v02_3",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.375,
+   "valid_code_rate": 0.0,
+   "reached_backtest_rate": 0.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.375,
+   "families": {
+    "reversal": 2,
+    "risk_premium": 1,
+    "momentum": 1,
+    "overnight_gap": 3,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 1,
+   "tokens": 141919,
+   "tokens_per_idea": 17739.875
+  },
+  {
+   "run": "cards_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.875,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 0.875,
+   "dev_pass_rate": 0.0,
+   "n_families": 4,
+   "top_family_share": 0.5,
+   "families": {
+    "other": 2,
+    "overnight_gap": 1,
+    "momentum": 4,
+    "close_volume_pressure": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 160840,
+   "tokens_per_idea": 20105.0
+  },
+  {
+   "run": "v03_1",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.75,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.0,
+   "n_families": 7,
+   "top_family_share": 0.25,
+   "families": {
+    "risk_premium": 1,
+    "other": 1,
+    "close_volume_pressure": 1,
+    "reversal": 2,
+    "illiquidity": 1,
+    "momentum": 1,
+    "low_vol_lottery": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "novelty_reasks": 0,
+   "tokens": 191607,
+   "tokens_per_idea": 23950.875
+  },
+  {
+   "run": "v03_2",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.5,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 0.5,
+   "dev_pass_rate": 0.0,
+   "n_families": 3,
+   "top_family_share": 0.75,
+   "families": {
+    "momentum": 6,
+    "low_vol_lottery": 1,
+    "risk_premium": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Idiosyncratic-Volatility Discount",
+     "id": "C002",
+     "like": "abl_nocritic:C002 Residual-Volatility Discount"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 184912,
+   "tokens_per_idea": 23114.0
+  },
+  {
+   "run": "v03_3",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.5,
+   "valid_code_rate": 0.75,
+   "reached_backtest_rate": 0.375,
+   "dev_pass_rate": 0.0,
+   "n_families": 4,
+   "top_family_share": 0.375,
+   "families": {
+    "illiquidity": 2,
+    "reversal": 2,
+    "momentum": 3,
+    "risk_premium": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Persistent Downside-versus-Upside Price-Impact Premium",
+     "id": "C007",
+     "like": "fb_1:C005 Persistent Downside Price-Impact Asymmetry Premium"
+    }
+   ],
+   "novelty_reasks": 0,
+   "tokens": 224076,
+   "tokens_per_idea": 28009.5
+  }
+ ],
+ "aggregate": {
+  "n_new_ideas": 145,
+  "reached_backtest_rate": 0.5724137931034483,
+  "dev_pass_rate": 0.006896551724137931,
+  "repeat_rate": 0.07586206896551724,
+  "n_families": 8,
+  "top_family_share": 0.2482758620689655,
+  "families": {
+   "overnight_gap": 20,
+   "reversal": 25,
+   "close_volume_pressure": 16,
+   "low_vol_lottery": 20,
+   "momentum": 36,
+   "illiquidity": 14,
+   "other": 5,
+   "risk_premium": 9
+  }
+ }
+}

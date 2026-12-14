@@ -1,0 +1,124 @@
+{
+  "run_id": "batch_2",
+  "created_utc": "2026-10-25T03:52:19Z",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "eval_code_version": "505aa23182",
+  "data_fingerprint": "2fe6053604a0c4bc",
+  "download_report": {
+    "status": "complete",
+    "chunks_done": 21,
+    "chunks_total": 21,
+    "failed_tickers_this_run": [],
+    "start": "2012-01-01",
+    "end": "2026-10-25",
+    "tickers_with_data": 503,
+    "n_dates": 3724,
+    "first_date": "2012-01-03",
+    "last_date": "2026-10-23"
+  },
+  "provenance": {
+    "source": "Yahoo Finance via yfinance (free, unofficial); daily OHLCV",
+    "adjustment": "open/high/low/close scaled by Adj Close / Close factor (split+dividend adjusted); raw close kept separately",
+    "universe": "today's S&P 500 constituents (Wikipedia); research universe = top-N by trailing 60d median dollar volume, point-in-time",
+    "known_limitations": "survivorship bias (delisted names absent); current GICS sectors applied to history; no borrow costs; costs are an assumption"
+  },
+  "llm": "openai",
+  "models": {
+    "hypothesis": "gpt-6-luna",
+    "critic_thesis": "gpt-6-luna",
+    "implement": "gpt-6-luna",
+    "critic_results": "gpt-6-luna",
+    "single": "gpt-6-luna",
+    "sketch": "gpt-6-luna",
+    "screen": "gpt-6-luna"
+  },
+  "workflow": "multi_agent",
+  "flags": {
+    "use_critic": true,
+    "use_memory": true,
+    "cross_memory": true,
+    "cross_memory_runs": [
+      "real_a",
+      "real_b_v2critic",
+      "abl_multi",
+      "abl_nocritic",
+      "abl_single",
+      "xmem_1",
+      "xmem_2",
+      "fb_1",
+      "batch_1"
+    ],
+    "rich_feedback": true,
+    "novelty_check": true,
+    "batch_ideas": 8,
+    "batch_keep": 3,
+    "placebo_permute_labels_seed": null,
+    "critic_thesis_prompt": "v2",
+    "human_gate": false
+  },
+  "splits": {
+    "dev": [
+      "2013-01-01",
+      "2018-12-31"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2021-12-31"
+    ],
+    "holdout": [
+      "2022-01-01",
+      "2099-12-31"
+    ],
+    "purge_days": 5
+  },
+  "timing": {
+    "features_observed": "close of day t (all fields, incl. open of t, are known at close of t)",
+    "execution": "open of day t+1",
+    "label": "open_to_open"
+  },
+  "costs": {
+    "one_way_bps": 5.0,
+    "sensitivity_bps": [
+      0.0,
+      2.5,
+      5.0,
+      10.0
+    ]
+  },
+  "gates": {
+    "dev": {
+      "min_coverage": 0.8,
+      "min_mean_ic": 0.0,
+      "min_ic_tstat_nw": 2.5,
+      "min_net_sharpe": 0.0,
+      "max_mean_daily_turnover": 1.5,
+      "max_complexity_nodes": 150,
+      "max_plausible_ic": 0.08,
+      "max_plausible_net_sharpe": 6.0
+    },
+    "validation": {
+      "min_mean_ic": 0.0,
+      "min_ic_tstat_nw": 1.5,
+      "min_net_sharpe": 0.0
+    },
+    "near_duplicate_rank_corr": 0.95
+  },
+  "budgets": {
+    "max_new_ideas": 8,
+    "max_revisions_per_lineage": 1,
+    "max_repairs_per_candidate": 2,
+    "max_total_tokens": 400000,
+    "max_tool_calls": 300,
+    "max_runtime_minutes": 60,
+    "max_validation_accesses": 6,
+    "sandbox_timeout_sec": 120
+  },
+  "runtime": {
+    "python": "3.12.2",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "holdout_loaded_by_research_loop": false
+}

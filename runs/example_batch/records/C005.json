@@ -1,0 +1,231 @@
+{
+  "id": "C005",
+  "parent_id": null,
+  "status": "rejected_dev",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank negative daily return times the five-pair sign-alternation frequency, requiring three valid pairs.\"\"\"\n    r = f.ret_1d\n    lag = ops.delay(r, 1)\n    valid = (r == r) & (lag == lag)\n    alt = (ops.sign(r) != ops.sign(lag)).where(valid)\n    freq = ops.ts_mean(alt, 5).where(ops.ts_sum(valid, 5) >= 3)\n    return ops.cs_rank(-r * freq)",
+      "formula_explanation": "For each stock, mark each of the five adjacent return pairs ending from t through t\u22124 as 1 when their signs differ and 0 otherwise; exclude pairs with missing returns. Compute the mean across valid pairs, requiring at least three valid pairs. Multiply by \u2212ret_1d[t], then rank the resulting scores across stocks for day t. The lagged returns and trailing windows use information available by the close of t.",
+      "normalization_and_missing_rules": "The final score is a cross-sectional percentile rank (0\u20131). Missing returns exclude their adjacent pair from the alternation mean; scores are NaN unless at least three of the five pairs are valid and the current return is present. No missing values are filled.",
+      "ok": true,
+      "error_type": null,
+      "failure_class": null,
+      "error": "",
+      "runtime_sec": 1.36,
+      "tokens": [
+        2150,
+        2273
+      ]
+    }
+  ],
+  "detected_issues": [],
+  "sketch": {
+    "id": "B005.S03",
+    "name": "Alternating-Session Inventory Reset",
+    "family": "reversal",
+    "screen": {
+      "novelty": 3,
+      "soundness": 3,
+      "feasibility": 5,
+      "cost_risk": 4,
+      "verdict": "keep",
+      "closest_prior_idea": "Lagged Multi-Session Relative-Return Reversal",
+      "reason": "Sign alternation is a distinct conditioning signal for short-term reversal, with a plausible inventory-correction counterparty. Daily reversal may still incur meaningful turnover.",
+      "score": 12.5
+    },
+    "why_new": "Closest to Lagged Multi-Session Relative-Return Reversal, but uses sign alternation as evidence of repeated inventory resets rather than the magnitude of cumulative lagged returns."
+  },
+  "thesis": {
+    "name": "Alternating-Session Inventory Reset",
+    "thesis": "Frequent sign changes in recent close-to-close returns may indicate repeated, short-lived order imbalances rather than a sustained information-driven repricing. If liquidity providers absorb impatient trades and then unwind inventory as pressure reverses, the latest move should tend to correct. The signal therefore favors the opposite of the latest return, with its strength scaled by how often returns have alternated over the recent window.",
+    "counterparty_and_limits": "Impatient traders who repeatedly cross the spread to respond to short moves may pay liquidity providers for immediacy. Liquidity providers can profit if the resulting inventory imbalances subsequently unwind, but their balance-sheet and inventory-risk limits constrain how much capital they can commit. Trading costs and the risk that an apparent alternation is actually information-driven also limit arbitrage.",
+    "direction_statement": "Higher scores indicate expected outperformance: take the opposite side of the latest daily return, with greater weight when recent return signs have alternated more frequently.",
+    "horizon_days": 1,
+    "stronger_where": "Stocks with frequent recent return sign changes and little cumulative directional drift, where repeated temporary inventory imbalances are plausible.",
+    "weaker_or_absent_where": "Sustained directional repricing, where repeated moves are more likely to reflect information than inventory resets; also weaker when recent returns have few sign changes.",
+    "falsified_if": "Among stocks with frequent recent sign alternation, the opposite of the latest return does not predict next-day relative open-to-open returns, or any gross relationship disappears after realistic trading costs.",
+    "expected_turnover": "medium",
+    "cost_sensitivity": "Material: the latest daily return changes each session and the signal is rebalanced daily. The expected medium turnover must still earn enough gross return to cover 5.0 bps one-way costs on traded notional.",
+    "known_effect": "Short-term reversal is a familiar effect. Conditioning its strength on recent sign alternation is an inventory-reset hypothesis, not a claim of a newly discovered effect.",
+    "formula_description": "At the close of day t, calculate the fraction of the five adjacent return pairs in ret_1d[t] through ret_1d[t-5] whose signs differ. Multiply that fraction by -ret_1d[t], then rank the resulting scores cross-sectionally. Use available valid adjacent pairs; require adequate recent data. The score uses no information after the close of t.",
+    "features_needed": [
+      "f.ret_1d"
+    ],
+    "revision_of": "Pre-screened C005 sketch: Alternating-Session Inventory Reset",
+    "revision_reason": "No mechanism or direction change. The formula and six-return observation window are made explicit for implementation while preserving the sketch's sign-alternation weighting."
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "approve",
+    "mechanism_assessment": "The proposed direction follows the stated hypothesis: if recent moves tend to be temporary inventory imbalances, fading the latest return is plausible, and frequent sign changes serve as a proxy for short-lived rather than persistent pressure. Sign alternation is an imperfect proxy, not direct evidence of inventory, but that is a testable limitation rather than a defect in the mechanism.",
+    "novelty_assessment": "This is an incremental, explicitly conditioned short-term reversal idea, not a new reversal mechanism. It is distinct enough from the specific prior reversal ideas listed in memory; the memory\u2019s warning that a substantively different reversal variant may be worth testing applies. Do not overstate novelty beyond the conditioning choice.",
+    "feasibility_assessment": "Implementable with f.ret_1d alone using information through close t. The six-return window provides five adjacent pairs, and the score has the stated reversal direction. Define how zero returns and missing pairs are handled in implementation; adequate valid-pair requirements are already acknowledged.",
+    "cost_assessment": "Daily rebalancing and a changing latest-return component can create meaningful turnover. The 5 bps one-way cost is material, so net performance needs careful evaluation, but this is a backtest question rather than a reason to reject the thesis.",
+    "issues": [
+      "Sign alternation may reflect noise or other price dynamics, not specifically liquidity-provider inventory; it is an imperfect mechanism proxy.",
+      "Specify zero-return treatment and a minimum count of valid adjacent pairs consistently in code."
+    ]
+  },
+  "vet": {
+    "n_nodes": 104,
+    "numeric_constants": 4,
+    "features_used": [
+      "ret_1d"
+    ],
+    "ops_used": [
+      "cs_rank",
+      "delay",
+      "sign",
+      "ts_mean",
+      "ts_sum"
+    ],
+    "fingerprint": "54875b47a6effed4",
+    "structure_fingerprint": "645b2e967bdcb8b4"
+  },
+  "validator": {
+    "causality_replay": {
+      "cuts": [
+        "2016-08-09",
+        "2018-05-29",
+        "2020-03-17"
+      ],
+      "mismatches": [],
+      "passed": true
+    },
+    "coverage": 1.0,
+    "n_valid_scores": 679800,
+    "const_cross_sections_frac": 0.0,
+    "sandbox_runtime_sec": 1.36
+  },
+  "dev": {
+    "metrics": {
+      "split": "dev",
+      "n_days": 1504,
+      "start": "2013-01-02",
+      "end": "2018-12-21",
+      "coverage": 1.0,
+      "ic_mean": 0.007342151345878853,
+      "ic_std": 0.14664103308958404,
+      "ic_ir_daily": 0.05006887356960641,
+      "ic_tstat_nw": 1.6931600279920602,
+      "ic_pos_frac": 0.5093085106382979,
+      "ic_by_year": {
+        "2013": -0.006996278990889572,
+        "2014": -0.003184282489196184,
+        "2015": 0.014517302620108303,
+        "2016": 0.014274904855439115,
+        "2017": 0.010506088646727405,
+        "2018": 0.015074944325308903
+      },
+      "ic_years_positive": 4,
+      "ic_years_total": 6,
+      "ic_by_liquidity_tercile": {
+        "low_liq": -0.0007416135222429513,
+        "mid_liq": 0.007066848310287233,
+        "high_liq": 0.014671936789776447
+      },
+      "sector_neutral_ic": 0.007793087284304893,
+      "bucket_mean_returns_bps": [
+        4.765,
+        4.867,
+        5.193,
+        5.547,
+        6.005
+      ],
+      "bucket_monotonicity": 0.9999999999999999,
+      "top_minus_bottom_bps": 1.2395678725276769,
+      "gross_sharpe": 0.35486001057348965,
+      "net_sharpe": -4.205064136687887,
+      "base_bps": 5.0,
+      "net_sharpe_by_bps": {
+        "0.0": 0.35486001057348965,
+        "2.5": -1.925838019925989,
+        "5.0": -4.205064136687887,
+        "10.0": -8.752491601103552
+      },
+      "net_sharpe_ci95": [
+        -5.3291435255011095,
+        -3.375081675730905
+      ],
+      "mean_daily_turnover": 1.3683634449865965,
+      "ann_gross_return": 0.01341204490923832,
+      "ann_net_return": -0.1590017491590728,
+      "max_drawdown_net": -0.999207033717805,
+      "beta_to_ew_market": 0.035159903961633716,
+      "corr_to_ew_market": 0.12232846425502834
+    },
+    "dsr": {
+      "dsr": 1.074090432356795e-30,
+      "sr_daily": -0.2648941417322064,
+      "sr0_daily": 0.0545855029093077,
+      "n_trials": 3,
+      "trial_sr_var": 0.004096902882613256
+    },
+    "n_trials_so_far": 3
+  },
+  "gates_dev": {
+    "passed": false,
+    "failed": [
+      "ic_tstat_nw",
+      "net_sharpe>min"
+    ],
+    "checks": {
+      "coverage": {
+        "value": 1.0,
+        "threshold": 0.8,
+        "pass": true
+      },
+      "mean_ic>min": {
+        "value": 0.007342151345878853,
+        "threshold": 0.0,
+        "pass": true
+      },
+      "ic_tstat_nw": {
+        "value": 1.6931600279920602,
+        "threshold": 2.5,
+        "pass": false
+      },
+      "net_sharpe>min": {
+        "value": -4.205064136687887,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "mean_daily_turnover": {
+        "value": 1.3683634449865965,
+        "threshold": 1.5,
+        "pass": true
+      },
+      "complexity_nodes": {
+        "value": 104,
+        "threshold": 150,
+        "pass": true
+      }
+    }
+  },
+  "diagnosis": "cost_kill",
+  "critic_results": {
+    "assessment": "The signal has a small positive mean IC and monotonic bucket returns, but the IC is not statistically strong enough to pass its gate. More decisively, gross Sharpe is only modest and net Sharpe is strongly negative under the stated costs, with the confidence interval also below zero. The relationship is weaker in low-liquidity stocks, not concentrated there, but varies by year and is negative in 2013\u20132014.",
+    "diagnosis": "cost_kill",
+    "thesis_supported": "partly",
+    "suspicious_flags": [
+      "Net Sharpe is -4.21 at the stated cost assumption, and the 95% confidence interval is entirely negative.",
+      "The IC t-statistic is 1.69, below the required 2.5.",
+      "IC is negative in 2013 and 2014, then positive in each reported year from 2015 through 2018.",
+      "The effect is weakest in the low-liquidity tercile and strongest in the high-liquidity tercile."
+    ],
+    "recommendation": "reject",
+    "revision_suggestion": "No revision is justified by this evidence: although restricting the signal to the thesis's high-alternation, low-drift setting might be worth testing separately, the reported results do not show that such a change would overcome the severe cost drag.",
+    "lesson": "A weak positive gross reversal pattern is not enough to support the inventory-reset thesis as a tradable signal when realistic costs erase it and statistical strength is insufficient."
+  },
+  "budget_spent": {
+    "tokens": 35933,
+    "tool_calls": 2,
+    "seconds": 131.1
+  }
+}

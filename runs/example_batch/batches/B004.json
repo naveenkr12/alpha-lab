@@ -1,0 +1,192 @@
+{
+ "batch": 4,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [
+  {
+   "name": "Overnight\u2013Session Confirmation",
+   "family": "overnight_gap",
+   "mechanism": "When the overnight move and regular-session return point the same way, overnight information may have survived a full session of trading rather than being an opening-price overshoot. Slow institutional execution can leave a small continuation effect; it should be strongest when both components are material and absent when they oppose, and no next-open continuation in the aligned group would falsify it.",
+   "counterparty": "Liquidity providers and investors fading overnight moves take the other side, but may be undercompensated when the session confirms the gap; the small, risky overnight exposure and daily trading costs limit arbitrage.",
+   "direction_statement": "Score aligned overnight and intraday moves positively; this is a confirmation hypothesis, not a claim that gaps generally drift.",
+   "features_needed": [
+    "f.overnight_ret",
+    "f.intraday_ret"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest is the failed Daytime Information Catch-Up After Overnight Opposition idea; this predicts continuation only when the two return components agree, not catch-up after opposition. The broader gap family is crowded, so the distinct conditional mechanism is essential.",
+   "formula": "rank(f.overnight_ret * f.intraday_ret)",
+   "n_operations": 2,
+   "id": "B004.S01",
+   "rule_drop": "high expected turnover (cost risk)"
+  },
+  {
+   "name": "Contained-Range Reversal",
+   "family": "reversal",
+   "mechanism": "A close-to-close move that remains inside the prior session\u2019s high-low range may reflect short-lived inventory transfer without new price discovery; market makers who temporarily absorb that inventory can unwind it. The effect should be stronger for contained moves and absent when price breaks beyond the prior range; continuation rather than reversal in contained moves would falsify it.",
+   "counterparty": "Urgent liquidity takers pay for immediacy while liquidity providers accumulate inventory and later unwind it; inventory risk and the possibility of genuine information make the trade costly to scale.",
+   "direction_statement": "Fade the latest close-to-close return only when today\u2019s close remains within yesterday\u2019s range; no conditional reversal would falsify the inventory-unwind account.",
+   "features_needed": [
+    "f.close",
+    "f.high",
+    "f.low",
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 2,
+   "expected_turnover": "high",
+   "why_new": "Closest is Range-Overlap Compression Rebound, which concerned range geometry across sessions; this is specifically a return reversal conditional on containment within the previous range, not a breakout/compression forecast.",
+   "formula": "-rank(f.ret_1d * (abs(f.close - f.close.shift(1)) <= f.high.shift(1) - f.low.shift(1)))",
+   "n_operations": 4,
+   "id": "B004.S02",
+   "rule_drop": "high expected turnover (cost risk)"
+  },
+  {
+   "name": "Intraday Volatility-Cluster Rebound",
+   "family": "reversal",
+   "mechanism": "A session with a wide range but little net close-to-close movement can represent two-sided inventory churn rather than directional information; dealers who intermediate that churn may benefit as temporary positioning normalizes. It should be stronger when the close-to-close move is small relative to the range and absent on directional range-expansion days; no rebound after nondirectional churn would falsify it.",
+   "counterparty": "Investors demanding immediacy during noisy two-sided trading transfer inventory to liquidity providers, who can unwind after the uncertainty passes; inventory and gap risk limit capacity.",
+   "direction_statement": "Buy stocks with wide intraday ranges but small net returns, treating the pattern as nondirectional inventory churn; a directional continuation would falsify the mechanism.",
+   "features_needed": [
+    "f.range_hl",
+    "f.ret_1d"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest is Range-Based Volatility-Uncertainty Premium, which used volatility as a risk exposure; this is a short-lived market-making inventory-reversal hypothesis conditional on little net price displacement.",
+   "formula": "rank(f.range_hl - abs(f.ret_1d))",
+   "n_operations": 2,
+   "id": "B004.S06",
+   "rule_drop": "high expected turnover (cost risk)"
+  },
+  {
+   "name": "Range-Scaled Price Resilience",
+   "family": "other",
+   "mechanism": "When a stock\u2019s close remains near its open despite a large intraday range, opposing flows may have been absorbed without persistent directional displacement; resilient prices can reveal deeper demand or supply than a close-location-only measure. It should be stronger on high-range sessions and absent on low-range sessions; failure of high-range, low-displacement stocks to outperform would falsify it.",
+   "counterparty": "Liquidity providers and patient investors absorb short-lived aggressive flow, while impatient traders pay for execution; uncertainty about whether the flow is informed and the risk of overnight gaps limit arbitrage.",
+   "direction_statement": "Favor high-range sessions with small open-to-close displacement as a resilience signal; do not interpret it as a directional close-pressure signal.",
+   "features_needed": [
+    "f.open",
+    "f.close",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest is Quiet-Range Absorption of Sell Supply, which used quiet sessions and close-location pressure and showed no signal; this requires high range and low net displacement, a two-sided resilience mechanism rather than absorption of sell pressure near the close.",
+   "formula": "rank(f.range_hl - abs(f.intraday_ret))",
+   "n_operations": 2,
+   "id": "B004.S08",
+   "rule_drop": "high expected turnover (cost risk)"
+  }
+ ],
+ "screened": [
+  {
+   "name": "Quiet-Session Drift Persistence",
+   "family": "momentum",
+   "mechanism": "A modest multi-session price drift occurring on unusually quiet sessions may reflect gradual institutional execution rather than attention-driven chasing, with remaining parent orders continuing into the next day. It should be stronger when recent ranges are modest and absent after high-range bursts; failure of the quiet-drift subset to outperform would falsify the thesis.",
+   "counterparty": "Liquidity providers trade against the gradual orders, expecting temporary demand to fade, but execution schedules and benchmark tracking can keep that demand persistent; risk and implementation constraints limit arbitrage.",
+   "direction_statement": "Favor recent drift only when its latest session had a small range; this is not a claim that high-activity momentum persists.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 6,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Skipped-Recent-Return Cross-Sectional Momentum, which passed dev but failed validation; this uses a quiet-session execution mechanism and conditions drift on the latest range rather than skipping the latest return.",
+   "formula": "rank(f.ret_1d.rolling_sum(5) * (1 - f.range_hl))",
+   "n_operations": 3,
+   "id": "B004.S03",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Skipped-Recent-Return Cross-Sectional Momentum",
+    "reason": "Still a short-horizon momentum score; multiplying by the latest session\u2019s quietness is a modest conditioning change, not a distinct mechanism. The continuation story is plausible, and the formula is simple, but it is too close to a prior momentum idea.",
+    "score": 12.0
+   }
+  },
+  {
+   "name": "Range-Contraction Risk Relief",
+   "family": "low_vol_lottery",
+   "mechanism": "A sharp decline in a stock\u2019s recent intraday range may signal that constrained risk-budget investors can restore positions after reducing exposure during a turbulent spell. The effect should be stronger after elevated prior ranges and absent when ranges are stable or rising; no relative rebound following contractions would falsify it.",
+   "counterparty": "Risk-controlled funds sell into volatility spikes and buy back only as realized risk subsides; mandate constraints and uncertain volatility keep others from arbitraging the delayed re-entry.",
+   "direction_statement": "Score recent range contraction positively, rather than favoring persistently low-volatility stocks; the conditional rebound is the key prediction.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Volatility-Targeting Deleveraging Shock, whose gross edge was killed by costs; this targets the post-shock easing phase, not the deleveraging shock itself, and uses range change rather than a volatility-level exposure.",
+   "formula": "rank(f.range_hl.shift(5).rolling_mean(5) - f.range_hl.rolling_mean(5))",
+   "n_operations": 3,
+   "id": "B004.S04",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Volatility-Targeting Deleveraging Shock",
+    "reason": "The post-contraction rebound is the easing phase of the same volatility-targeting buyback mechanism, rather than a sufficiently distinct thesis. The direction is plausible and the formula is simple; the rolling contraction should also limit turnover somewhat.",
+    "score": 12.0
+   }
+  },
+  {
+   "name": "Low-Impact Participation Premium",
+   "family": "illiquidity",
+   "mechanism": "Persistent dollar trading activity with comparatively little price movement may indicate that a stock can absorb large flows without costly price impact, a capacity attribute that liquidity-demanding investors value. It should be stronger among high-dollar-volume names and absent when high activity coincides with large ranges; no premium for liquid, low-impact names would falsify it.",
+   "counterparty": "Investors needing immediacy pay for resilient liquidity, while liquidity suppliers earn compensation for maintaining capacity; balance-sheet limits and market-wide stress constrain arbitrage.",
+   "direction_statement": "Favor stocks with high recent dollar volume relative to their typical intraday range; this predicts a liquidity-resilience premium, not a generic illiquidity premium.",
+   "features_needed": [
+    "f.dollar_volume",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest is Persistent Amihud Illiquidity Premium, which sought compensation for illiquidity and did not pass; this instead hypothesizes a premium for liquidity capacity and low price impact, with the opposite exposure.",
+   "formula": "rank(f.dollar_volume.rolling_mean(20) / f.range_hl.rolling_mean(20))",
+   "n_operations": 3,
+   "id": "B004.S05",
+   "screen": {
+    "novelty": 3,
+    "soundness": 2,
+    "feasibility": 4,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Persistent Amihud Illiquidity Premium",
+    "reason": "Inverse price impact is a meaningfully different exposure from an illiquidity premium, and the smoothed formula is feasible with low expected turnover. But liquidity providers may earn compensation without that translating into stock outperformance, so the proposed return direction lacks a convincing link.",
+    "score": 11.5
+   }
+  },
+  {
+   "name": "Volume-Quietness Attention Reset",
+   "family": "other",
+   "mechanism": "A sustained drop in trading activity after a stock\u2019s own busy period may leave attention-driven traders temporarily disengaged, allowing subsequent ordinary order flow to move price as neglected information is incorporated gradually. It should be stronger after an unusually active period followed by quiet sessions and absent when activity remains elevated; no delayed relative drift after this attention reset would falsify it.",
+   "counterparty": "Attention-seeking traders rotate toward currently active names, leaving patient investors to accumulate overlooked stocks; uncertain timing and the risk of continued neglect limit arbitrage.",
+   "direction_statement": "Score recent activity decline positively as a delayed-attention hypothesis, without using contemporaneous return direction; no association with subsequent relative returns would falsify it.",
+   "features_needed": [
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "low",
+   "why_new": "Closest is Quiet-Session Attention Catch-Up, which showed no signal; this is specifically a post-activity attention-reset mechanism, comparing recent activity with the stock\u2019s own earlier activity rather than simply favoring quiet sessions.",
+   "formula": "rank(f.dollar_volume.shift(5).rolling_mean(5) / f.dollar_volume.rolling_mean(5))",
+   "n_operations": 3,
+   "id": "B004.S07",
+   "screen": {
+    "novelty": 2,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Quiet-Session Attention Catch-Up",
+    "reason": "Comparing quiet activity with a prior busy spell is a close variant of the already-tried quiet-session attention thesis. The activity ratio is simple and likely slow-moving, but disengaged attention alone does not establish why subsequent returns should be positive.",
+    "score": 11.5
+   }
+  }
+ ],
+ "kept": []
+}

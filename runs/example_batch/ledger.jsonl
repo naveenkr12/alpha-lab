@@ -1,0 +1,49 @@
+{"ts": 1792900339.69, "event": "run_start", "run_id": "batch_2", "workflow": "multi_agent", "llm": "openai", "config_hash": "530ec904c20a", "code_version": "996c3835db", "val_end": "2021-12-31", "holdout_loaded": false}
+{"ts": 1792900408.44, "event": "idea_batch", "batch": 1, "returned": 8, "rule_dropped": 2, "screened": 6, "kept": ["B001.S02"]}
+{"ts": 1792900422.27, "event": "hypothesis", "id": "C001", "name": "Intraday Directional Efficiency", "parent": null}
+{"ts": 1792900431.49, "event": "thesis_review", "id": "C001", "verdict": "reject"}
+{"ts": 1792900431.49, "event": "candidate_final", "id": "C001", "status": "rejected_thesis", "diagnosis": "unsound_thesis", "tokens": 26927, "tool_calls": 0, "seconds": 91.8}
+{"ts": 1792900501.58, "event": "idea_batch", "batch": 2, "returned": 8, "rule_dropped": 1, "screened": 7, "kept": ["B002.S03"]}
+{"ts": 1792900512.38, "event": "hypothesis", "id": "C002", "name": "Intraday-Return Persistence Across Sessions", "parent": null}
+{"ts": 1792900520.06, "event": "thesis_review", "id": "C002", "verdict": "approve"}
+{"ts": 1792900525.74, "event": "implementation_attempt", "id": "C002", "attempt": 1, "ok": true, "failure_class": null, "error": ""}
+{"ts": 1792900526.63, "event": "dev_backtest", "id": "C002", "ic": -0.005721850016799782, "t": -1.494143811981267, "net_sharpe": -2.511972439514133, "passed": false, "diagnosis": "no_signal"}
+{"ts": 1792900533.33, "event": "candidate_final", "id": "C002", "status": "rejected_dev", "diagnosis": "no_signal", "tokens": 31623, "tool_calls": 2, "seconds": 101.8}
+{"ts": 1792900615.34, "event": "idea_batch", "batch": 3, "returned": 8, "rule_dropped": 2, "screened": 6, "kept": []}
+{"ts": 1792900668.76, "event": "novelty_retry", "id": "C003", "proposed": "Cross-Sectional Dispersion-Innovation Exposure Premium", "matched": "Cross-Sectional Dispersion-Shock Downside Exposure Premium"}
+{"ts": 1792900720.98, "event": "hypothesis", "id": "C003", "name": "Range-Overlap Compression Rebound", "parent": null}
+{"ts": 1792900731.02, "event": "thesis_review", "id": "C003", "verdict": "approve"}
+{"ts": 1792900745.67, "event": "implementation_attempt", "id": "C003", "attempt": 1, "ok": false, "failure_class": "coding_bug", "error": "Too complex: 232 AST nodes > 150"}
+{"ts": 1792900763.65, "event": "implementation_attempt", "id": "C003", "attempt": 2, "ok": false, "failure_class": "coding_bug", "error": "Too complex: 174 AST nodes > 150"}
+{"ts": 1792900787.65, "event": "implementation_attempt", "id": "C003", "attempt": 3, "ok": false, "failure_class": "coding_bug", "error": "Too complex: 158 AST nodes > 150"}
+{"ts": 1792900787.65, "event": "candidate_final", "id": "C003", "status": "invalid_code", "diagnosis": "coding_bug", "tokens": 55479, "tool_calls": 3, "seconds": 254.3}
+{"ts": 1792900856.96, "event": "idea_batch", "batch": 4, "returned": 8, "rule_dropped": 4, "screened": 4, "kept": []}
+{"ts": 1792900899.67, "event": "hypothesis", "id": "C004", "name": "Prior-Range Gap Acceptance", "parent": null}
+{"ts": 1792900908.99, "event": "thesis_review", "id": "C004", "verdict": "approve"}
+{"ts": 1792900938.37, "event": "implementation_attempt", "id": "C004", "attempt": 1, "ok": false, "failure_class": "coding_bug", "error": "Too complex: 166 AST nodes > 150"}
+{"ts": 1792900964.37, "event": "implementation_attempt", "id": "C004", "attempt": 2, "ok": true, "failure_class": null, "error": ""}
+{"ts": 1792900965.19, "event": "dev_backtest", "id": "C004", "ic": -0.00564310358194524, "t": -2.01801445958958, "net_sharpe": -4.3318316795513665, "passed": false, "diagnosis": "wrong_sign"}
+{"ts": 1792900971.06, "event": "candidate_final", "id": "C004", "status": "rejected_dev", "diagnosis": "wrong_sign", "tokens": 42153, "tool_calls": 3, "seconds": 183.4}
+{"ts": 1792901039.03, "event": "idea_batch", "batch": 5, "returned": 8, "rule_dropped": 2, "screened": 6, "kept": ["B005.S03", "B005.S08"]}
+{"ts": 1792901055.43, "event": "hypothesis", "id": "C005", "name": "Alternating-Session Inventory Reset", "parent": null}
+{"ts": 1792901068.05, "event": "thesis_review", "id": "C005", "verdict": "approve"}
+{"ts": 1792901092.68, "event": "implementation_attempt", "id": "C005", "attempt": 1, "ok": true, "failure_class": null, "error": ""}
+{"ts": 1792901093.63, "event": "dev_backtest", "id": "C005", "ic": 0.007342151345878853, "t": 1.6931600279920602, "net_sharpe": -4.205064136687887, "passed": false, "diagnosis": "cost_kill"}
+{"ts": 1792901102.12, "event": "candidate_final", "id": "C005", "status": "rejected_dev", "diagnosis": "cost_kill", "tokens": 35933, "tool_calls": 2, "seconds": 131.1}
+{"ts": 1792901121.26, "event": "hypothesis", "id": "C006", "name": "Volume-Burst Recovery of Trading Capacity", "parent": null}
+{"ts": 1792901132.2, "event": "thesis_review", "id": "C006", "verdict": "reject"}
+{"ts": 1792901132.2, "event": "candidate_final", "id": "C006", "status": "rejected_thesis", "diagnosis": "unsound_thesis", "tokens": 12307, "tool_calls": 0, "seconds": 30.1}
+{"ts": 1792901197.24, "event": "idea_batch", "batch": 6, "returned": 8, "rule_dropped": 2, "screened": 6, "kept": []}
+{"ts": 1792901235.95, "event": "novelty_retry", "id": "C007", "proposed": "Cross-Sectional Dispersion-Shock Exposure Premium", "matched": "Cross-Sectional Dispersion-Shock Downside Exposure Premium"}
+{"ts": 1792901280.8, "event": "hypothesis", "id": "C007", "name": "Broad-Turnover Flow-Shock Reversal", "parent": null}
+{"ts": 1792901298.8, "event": "thesis_review", "id": "C007", "verdict": "approve"}
+{"ts": 1792901331.15, "event": "implementation_attempt", "id": "C007", "attempt": 1, "ok": true, "failure_class": null, "error": ""}
+{"ts": 1792901331.99, "event": "dev_backtest", "id": "C007", "ic": 0.00838660598351836, "t": 2.0524249121069467, "net_sharpe": -2.7650498907448373, "passed": false, "diagnosis": "cost_kill"}
+{"ts": 1792901339.47, "event": "candidate_final", "id": "C007", "status": "rejected_dev", "diagnosis": "cost_kill", "tokens": 48381, "tool_calls": 2, "seconds": 207.3}
+{"ts": 1792901427.54, "event": "idea_batch", "batch": 7, "returned": 8, "rule_dropped": 0, "screened": 8, "kept": []}
+{"ts": 1792901471.73, "event": "hypothesis", "id": "C008", "name": "High-Activity Price-Resolution Failure", "parent": null}
+{"ts": 1792901485.52, "event": "thesis_review", "id": "C008", "verdict": "approve"}
+{"ts": 1792901499.78, "event": "implementation_attempt", "id": "C008", "attempt": 1, "ok": true, "failure_class": null, "error": ""}
+{"ts": 1792901500.71, "event": "dev_backtest", "id": "C008", "ic": -0.007616103730478723, "t": -3.2023775084502444, "net_sharpe": -7.871396168722702, "passed": false, "diagnosis": "wrong_sign"}
+{"ts": 1792901507.64, "event": "candidate_final", "id": "C008", "status": "rejected_dev", "diagnosis": "wrong_sign", "tokens": 41094, "tool_calls": 2, "seconds": 168.2}
+{"ts": 1792901507.65, "event": "run_end", "run_id": "batch_2", "workflow": "multi_agent", "llm": "openai", "stop_reason": "idea cap reached", "n_candidates": 8, "status_counts": {"rejected_thesis": 2, "rejected_dev": 5, "invalid_code": 1}, "retained": [], "no_candidate_qualified": true, "dev_trials": 5, "config_hash": "530ec904c20a", "code_version": "996c3835db", "holdout_touched": false, "placebo_null_labels": false}

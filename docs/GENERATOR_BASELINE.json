@@ -1,0 +1,237 @@
+{
+ "rows": [
+  {
+   "run": "real_a",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.375,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 0.375,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "reversal": 1,
+    "close_volume_pressure": 1,
+    "low_vol_lottery": 2,
+    "momentum": 1,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "tokens": 75248,
+   "tokens_per_idea": 9406.0
+  },
+  {
+   "run": "real_b_v2critic",
+   "kind": "real",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.25,
+   "families": {
+    "momentum": 2,
+    "reversal": 2,
+    "overnight_gap": 1,
+    "low_vol_lottery": 2,
+    "other": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Intermediate-Horizon Price Momentum",
+     "id": "C007",
+     "like": "real_a:C006 Lagged Intermediate-Horizon Price Momentum"
+    }
+   ],
+   "tokens": 104804,
+   "tokens_per_idea": 13100.5
+  },
+  {
+   "run": "abl_multi",
+   "kind": "ablation",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 0.875,
+   "valid_code_rate": 0.8571428571428571,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "close_volume_pressure": 1,
+    "overnight_gap": 2,
+    "low_vol_lottery": 2,
+    "reversal": 1,
+    "momentum": 1,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 5,
+   "repeat_rate": 0.625,
+   "repeat_items": [
+    {
+     "idea": "High-Volume Close-Location Pressure",
+     "id": "C001",
+     "like": "real_a:C003 Persistent High-Volume Close Pressure"
+    },
+    {
+     "idea": "Rejected Overnight Gap Reversal",
+     "id": "C002",
+     "like": "real_a:C001 Rejected Overnight-Gap Inventory Unwind"
+    },
+    {
+     "idea": "Persistent Low-Volatility Tilt",
+     "id": "C003",
+     "like": "real_b_v2critic:C005 Slow Cross-Sectional Low-Volatility Premium"
+    },
+    {
+     "idea": "Overnight Information Drift",
+     "id": "C004",
+     "like": "real_a:C004 Persistent Overnight Information Drift"
+    },
+    {
+     "idea": "Skip-Recent Intermediate Price Momentum",
+     "id": "C007",
+     "like": "real_b_v2critic:C007 Intermediate-Horizon Price Momentum"
+    }
+   ],
+   "tokens": 93466,
+   "tokens_per_idea": 11683.25
+  },
+  {
+   "run": "abl_nocritic",
+   "kind": "ablation",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": null,
+   "valid_code_rate": 0.75,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.125,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "low_vol_lottery": 1,
+    "momentum": 2,
+    "illiquidity": 1,
+    "reversal": 1,
+    "close_volume_pressure": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Overnight Gap Drift",
+     "id": "C003",
+     "like": "real_b_v2critic:C003 Overnight Gap Drift"
+    }
+   ],
+   "tokens": 81361,
+   "tokens_per_idea": 10170.125
+  },
+  {
+   "run": "abl_single",
+   "kind": "ablation",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": null,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "close_volume_pressure": 1,
+    "momentum": 2,
+    "low_vol_lottery": 1,
+    "reversal": 2
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 1,
+   "repeat_rate": 0.125,
+   "repeat_items": [
+    {
+     "idea": "Gap-Orthogonalized Intraday Pressure Reversal",
+     "id": "C001",
+     "like": "abl_nocritic:C001 Gap-Filtered High-Activity Intraday Pressure Reversal"
+    }
+   ],
+   "tokens": 67248,
+   "tokens_per_idea": 8406.0
+  },
+  {
+   "run": "placebo_multi_s1",
+   "kind": "placebo",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 0.75,
+   "reached_backtest_rate": 0.75,
+   "dev_pass_rate": 0.0,
+   "n_families": 6,
+   "top_family_share": 0.25,
+   "families": {
+    "overnight_gap": 2,
+    "reversal": 1,
+    "momentum": 1,
+    "risk_premium": 2,
+    "illiquidity": 1,
+    "low_vol_lottery": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "tokens": 119845,
+   "tokens_per_idea": 14980.625
+  },
+  {
+   "run": "placebo_multi_s2",
+   "kind": "placebo",
+   "n_new_ideas": 8,
+   "thesis_approval_rate": 1.0,
+   "valid_code_rate": 1.0,
+   "reached_backtest_rate": 1.0,
+   "dev_pass_rate": 0.0,
+   "n_families": 5,
+   "top_family_share": 0.375,
+   "families": {
+    "overnight_gap": 3,
+    "low_vol_lottery": 2,
+    "reversal": 1,
+    "momentum": 1,
+    "illiquidity": 1
+   },
+   "within_run_duplicates": 0,
+   "repeat_of_earlier_run": 0,
+   "repeat_rate": 0.0,
+   "repeat_items": [],
+   "tokens": 105445,
+   "tokens_per_idea": 13180.625
+  }
+ ],
+ "aggregate": {
+  "n_new_ideas": 40,
+  "reached_backtest_rate": 0.775,
+  "dev_pass_rate": 0.025,
+  "repeat_rate": 0.2,
+  "n_families": 7,
+  "top_family_share": 0.225,
+  "families": {
+   "overnight_gap": 9,
+   "reversal": 7,
+   "close_volume_pressure": 4,
+   "low_vol_lottery": 8,
+   "momentum": 8,
+   "illiquidity": 3,
+   "other": 1
+  }
+ }
+}

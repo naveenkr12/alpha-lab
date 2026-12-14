@@ -1,0 +1,228 @@
+{
+  "id": "C002",
+  "parent_id": null,
+  "status": "rejected_dev",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank the trailing five-session sum of intraday returns.\"\"\"\n    return ops.cs_rank(ops.ts_sum(f.intraday_ret, 5))",
+      "formula_explanation": "At close t, calculate the trailing five-session sum of f.intraday_ret, including day t, then rank that sum across stocks for the day. Higher ranks receive higher scores.",
+      "normalization_and_missing_rules": "The cross-sectional percentile rank (0 to 1) is the score normalization. No values are filled; missing intraday returns are handled by ops.ts_sum, and any resulting missing scores remain missing.",
+      "ok": true,
+      "error_type": null,
+      "failure_class": null,
+      "error": "",
+      "runtime_sec": 1.13,
+      "tokens": [
+        2144,
+        288
+      ]
+    }
+  ],
+  "detected_issues": [],
+  "sketch": {
+    "id": "B002.S03",
+    "name": "Intraday-Return Persistence Across Sessions",
+    "family": "momentum",
+    "screen": {
+      "novelty": 3,
+      "soundness": 3,
+      "feasibility": 5,
+      "cost_risk": 4,
+      "verdict": "keep",
+      "closest_prior_idea": "Skipped-Recent-Return Cross-Sectional Momentum",
+      "reason": "Intraday-only accumulation is a meaningful distinction from close-to-close momentum; slow execution provides a plausible continuation mechanism, though overlap and daily turnover are concerns.",
+      "score": 12.5
+    },
+    "why_new": "Closest is Skipped-Recent-Return Cross-Sectional Momentum; this isolates repeated regular-session open-to-close demand rather than close-to-close returns with a skipped recent period."
+  },
+  "thesis": {
+    "name": "Intraday-Return Persistence Across Sessions",
+    "thesis": "Repeated positive open-to-close returns may indicate persistent institutional buying that is executed gradually during regular trading hours. If liquidity providers cannot fully absorb that directional demand within each session, some pressure may carry forward and predict relative next-day returns.",
+    "counterparty_and_limits": "The counterparties are liquidity providers and investors supplying shares to slow institutional buyers. Inventory and execution constraints may prevent them from absorbing the demand immediately, while the institutions\u2019 own execution schedules spread demand across sessions. The edge is limited by competition from other momentum traders, daily turnover and trading costs; it may be most viable in liquid stocks where the signal can be traded without excessive price impact.",
+    "direction_statement": "Score higher for stocks with a larger positive accumulated open-to-close return over the prior five sessions, including day t. Higher scores predict relative outperformance.",
+    "horizon_days": 1,
+    "stronger_where": "Should be stronger when positive open-to-close returns recur across several sessions, consistent with ongoing regular-session demand rather than one isolated move.",
+    "weaker_or_absent_where": "Should be weaker or absent when the accumulated return is driven by a single session, when intraday moves reverse in subsequent sessions, or when the signal is merely a restatement of broader close-to-close momentum.",
+    "falsified_if": "The score does not predict next-day relative returns, or its continuation effect vanishes after conditioning on the accumulated intraday return itself and is not stronger for repeated same-direction sessions.",
+    "expected_turnover": "medium",
+    "cost_sensitivity": "Meaningful: daily rebalancing can create substantial turnover, so evaluate net of the stated 5 bps one-way cost. The five-session aggregation may dampen turnover relative to a one-day signal, but this is not assumed to eliminate cost drag.",
+    "known_effect": "A familiar short-horizon momentum / slow-information-diffusion hypothesis, applied specifically to accumulated regular-session open-to-close returns. Not a claim of discovery; it differs from close-to-close momentum by isolating the intraday return component.",
+    "formula_description": "At close t, compute the trailing five-session sum of f.intraday_ret (including t), then rank stocks cross-sectionally by that sum. Use the rank as the score; larger positive accumulated intraday returns receive higher scores. No data after close t is used.",
+    "features_needed": [
+      "f.intraday_ret"
+    ],
+    "revision_of": "Pre-screened C002 sketch: Intraday-Return Persistence Across Sessions",
+    "revision_reason": "Develops the supplied mechanism and direction into a close-t, cross-sectional score while retaining its five-session aggregation, medium-turnover intent, and stated operator simplicity."
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "approve",
+    "mechanism_assessment": "Gradual institutional execution can leave directional order-flow pressure that continues into the next session, so the proposed positive direction is consistent with the stated mechanism. The mechanism is plausible, not established by these features; OHLC data cannot identify institutional buying directly.",
+    "novelty_assessment": "A familiar momentum/continuation hypothesis, but isolating and accumulating open-to-close returns is meaningfully distinct from the listed close-to-close momentum ideas and is not an exact or near duplicate in memory. The thesis appropriately avoids claiming discovery.",
+    "feasibility_assessment": "Implementable at close t using the trailing five values of f.intraday_ret, including day t. No future information is required, and the feature is among those permitted. The sum alone does not distinguish repeated smaller moves from one large move, so test the stated recurrence condition separately if desired.",
+    "cost_assessment": "Daily cross-sectional rebalancing may generate material turnover; assess results after the stated 5 bps one-way cost. Cost is a backtest concern, not a thesis defect.",
+    "issues": [
+      "The institutional-demand explanation is not directly observable in the allowed data and should be treated as a hypothesis.",
+      "The five-session sum does not itself encode whether returns recurred across sessions or came from one session."
+    ]
+  },
+  "vet": {
+    "n_nodes": 22,
+    "numeric_constants": 1,
+    "features_used": [
+      "intraday_ret"
+    ],
+    "ops_used": [
+      "cs_rank",
+      "ts_sum"
+    ],
+    "fingerprint": "e2f9114473f52e2f",
+    "structure_fingerprint": "47b6c8f1ad23231f"
+  },
+  "validator": {
+    "causality_replay": {
+      "cuts": [
+        "2016-08-09",
+        "2018-05-29",
+        "2020-03-17"
+      ],
+      "mismatches": [],
+      "passed": true
+    },
+    "coverage": 1.0,
+    "n_valid_scores": 679800,
+    "const_cross_sections_frac": 0.0,
+    "sandbox_runtime_sec": 1.13
+  },
+  "dev": {
+    "metrics": {
+      "split": "dev",
+      "n_days": 1504,
+      "start": "2013-01-02",
+      "end": "2018-12-21",
+      "coverage": 1.0,
+      "ic_mean": -0.005721850016799782,
+      "ic_std": 0.15041652271304368,
+      "ic_ir_daily": -0.038040036517235615,
+      "ic_tstat_nw": -1.494143811981267,
+      "ic_pos_frac": 0.4853723404255319,
+      "ic_by_year": {
+        "2013": -0.011266312917595587,
+        "2014": -0.007895100072249125,
+        "2015": -0.005262816597531984,
+        "2016": 0.00134369226269648,
+        "2017": -0.0028970024458685397,
+        "2018": -0.008428803733544913
+      },
+      "ic_years_positive": 1,
+      "ic_years_total": 6,
+      "ic_by_liquidity_tercile": {
+        "low_liq": 0.0004715568913086165,
+        "mid_liq": -0.0033661569780932352,
+        "high_liq": -0.012634338259299068
+      },
+      "sector_neutral_ic": -0.005080481140499435,
+      "bucket_mean_returns_bps": [
+        6.876,
+        5.457,
+        5.451,
+        4.387,
+        4.27
+      ],
+      "bucket_monotonicity": -0.9999999999999999,
+      "top_minus_bottom_bps": -2.6061200852715514,
+      "gross_sharpe": -0.7127813461268157,
+      "net_sharpe": -2.511972439514133,
+      "base_bps": 5.0,
+      "net_sharpe_by_bps": {
+        "0.0": -0.7127813461268157,
+        "2.5": -1.6123990370805215,
+        "5.0": -2.511972439514133,
+        "10.0": -4.30996993732008
+      },
+      "net_sharpe_ci95": [
+        -3.174635844777529,
+        -1.7372538416166836
+      ],
+      "mean_daily_turnover": 0.5619252955082744,
+      "ann_gross_return": -0.02805437968163787,
+      "ann_net_return": -0.09885696691568047,
+      "max_drawdown_net": -0.5925303480238344,
+      "beta_to_ew_market": -0.08786114599735706,
+      "corr_to_ew_market": -0.2935420344695121
+    },
+    "dsr": {
+      "dsr": 7.384457175380532e-10,
+      "sr_daily": -0.15823938988577704,
+      "sr0_daily": 0.0,
+      "n_trials": 1,
+      "trial_sr_var": null
+    },
+    "n_trials_so_far": 1
+  },
+  "gates_dev": {
+    "passed": false,
+    "failed": [
+      "mean_ic>min",
+      "ic_tstat_nw",
+      "net_sharpe>min"
+    ],
+    "checks": {
+      "coverage": {
+        "value": 1.0,
+        "threshold": 0.8,
+        "pass": true
+      },
+      "mean_ic>min": {
+        "value": -0.005721850016799782,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "ic_tstat_nw": {
+        "value": -1.494143811981267,
+        "threshold": 2.5,
+        "pass": false
+      },
+      "net_sharpe>min": {
+        "value": -2.511972439514133,
+        "threshold": 0.0,
+        "pass": false
+      },
+      "mean_daily_turnover": {
+        "value": 0.5619252955082744,
+        "threshold": 1.5,
+        "pass": true
+      },
+      "complexity_nodes": {
+        "value": 22,
+        "threshold": 150,
+        "pass": true
+      }
+    }
+  },
+  "diagnosis": "no_signal",
+  "critic_results": {
+    "assessment": "The evidence does not support positive next-day continuation: mean IC is slightly negative and statistically below the gate, and the bucket returns decline monotonically as the score rises. The negative pattern is not strong enough to establish a reliable opposite-sign effect. Net Sharpe is negative and worsens with higher assumed costs; the development gates fail.",
+    "diagnosis": "no_signal",
+    "thesis_supported": "no",
+    "suspicious_flags": [
+      "Bucket returns decline monotonically with higher scores, contrary to the predicted direction.",
+      "Negative IC and Sharpe are weak or inconclusive before costs; do not treat this as evidence of a robust inverse effect.",
+      "Net Sharpe deteriorates as assumed transaction costs increase."
+    ],
+    "recommendation": "reject",
+    "revision_suggestion": "No thesis-consistent revision is supported by these results; reversing the signal would test a different, contrarian thesis.",
+    "lesson": "A plausible intraday-persistence story is not enough: this five-session score fails to predict next-day relative returns in the expected direction, including where repeated sessions should reinforce the effect."
+  },
+  "budget_spent": {
+    "tokens": 31623,
+    "tool_calls": 2,
+    "seconds": 101.8
+  }
+}

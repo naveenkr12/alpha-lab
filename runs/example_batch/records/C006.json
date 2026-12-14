@@ -1,0 +1,64 @@
+{
+  "id": "C006",
+  "parent_id": null,
+  "status": "rejected_thesis",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [],
+  "detected_issues": [],
+  "sketch": {
+    "id": "B005.S08",
+    "name": "Volume-Burst Recovery of Trading Capacity",
+    "family": "other",
+    "screen": {
+      "novelty": 3,
+      "soundness": 3,
+      "feasibility": 4,
+      "cost_risk": 4,
+      "verdict": "keep",
+      "closest_prior_idea": "Sustained Trading-Participation Expansion",
+      "reason": "Waiting for volume to normalize after a burst is distinct from persistent participation and offers a plausible inventory-unwind mechanism. The formula is buildable, though its absolute deviation rewards normalization from either side of baseline.",
+      "score": 11.0
+    },
+    "why_new": "Closest to Sustained Trading-Participation Expansion and liquidity-replenishment ideas, but targets the unwind of a brief activity shock after turnover normalizes, not persistent participation or a general liquidity drought."
+  },
+  "thesis": {
+    "name": "Volume-Burst Recovery of Trading Capacity",
+    "thesis": "A sharp one-day increase in dollar volume can accompany temporary urgent selling and transfer of inventory to liquidity providers. If dollar volume returns toward its recent baseline by the close of the next session, the temporary execution pressure may have passed, leaving less supply to absorb and allowing a relative rebound over the following open-to-open day. The signal uses volume only, so it is a noisy proxy for this mechanism and should be expected to work only when bursts disproportionately reflect temporary sell-side pressure.",
+    "counterparty_and_limits": "Urgent institutional sellers may accept price concessions to complete a transfer quickly; liquidity providers absorb the flow but face inventory and adverse-selection risk. Once activity normalizes, those providers may unwind inventory and the temporary concession may partly reverse. Capital and inventory constraints can make liquidity provision costly during the burst, while the signal waits for normalization rather than trading into peak activity. The mechanism is limited because dollar volume does not reveal trade direction or distinguish forced transfers from information-driven activity.",
+    "direction_statement": "Assign higher scores to stocks whose current dollar volume is close to its trailing baseline after a prior-day volume burst; persistent high activity and stocks far from normal volume receive lower scores.",
+    "horizon_days": 1,
+    "stronger_where": "After an isolated, unusually high-volume session followed by a return toward the prior 20-session dollar-volume baseline. It should be strongest where the burst reflects temporary urgent selling rather than new information.",
+    "weaker_or_absent_where": "When high activity persists, when the prior session was not unusually active, or when bursts are primarily information-driven or buyer-initiated. The effect should also be weak if volume normalization does not identify the end of temporary selling pressure.",
+    "falsified_if": "Stocks with a prior-day volume burst and current volume near baseline fail to outperform on the next open-to-open return, or any gross association disappears after realistic turnover costs; the thesis is especially weakened if results are no stronger for normalized post-burst names than for other names.",
+    "expected_turnover": "medium",
+    "cost_sensitivity": "Potentially material: the score changes with daily volume normalization, and daily rebalancing incurs the stated cost on traded notional. The post-event timing avoids trading during the burst, but the signal must demonstrate net value after turnover costs.",
+    "known_effect": "Related to familiar liquidity-provision, temporary price-impact reversal, and post-shock liquidity-recovery ideas; this is a narrower volume-only normalization variant, not a claim of a new established effect.",
+    "formula_description": "Let baseline_t be mean dollar volume over the 20 sessions before t, and baseline_{t-1} the mean over the 20 sessions before t-1. Rank cross-sectionally the score -abs(dollar_volume[t]/baseline_t - 1) * (dollar_volume[t-1]/baseline_{t-1}). Higher scores favor current volume near baseline, with deviations penalized more when the prior session's volume was large relative to its own baseline. All inputs are known by close t.",
+    "features_needed": [
+      "f.dollar_volume"
+    ],
+    "revision_of": "C006 pre-screened sketch: Volume-Burst Recovery of Trading Capacity",
+    "revision_reason": "Developed the proposed volume-normalization mechanism while retaining its direction, 20-session baselines, and formula structure. Clarified that volume is an imperfect proxy for urgent selling, so the thesis depends on the burst being disproportionately associated with temporary sell-side pressure."
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "reject",
+    "mechanism_assessment": "The proposed liquidity-provider unwind could support a rebound after temporary sell-side price pressure, but the score observes only dollar volume. A burst followed by normalized volume does not establish that selling occurred, that prices were conceded, or that providers accumulated inventory to unwind. Without a reason these volume-only events disproportionately represent temporary sell pressure, the mechanism does not imply the stated positive direction.",
+    "novelty_assessment": "Not an exact duplicate: the volume-normalization construction differs from prior volume-and-price-pressure signals. It is closely related to familiar temporary-impact reversal and forced-seller exhaustion ideas, however, and the volume-only refinement does not resolve their key identification problem.",
+    "feasibility_assessment": "Implementable using only f.dollar_volume through close t, provided each baseline uses only its specified prior sessions. The formula itself has no look-ahead issue.",
+    "cost_assessment": "Daily score changes may create meaningful turnover relative to the 5 bps one-way cost; the backtest should determine whether any edge survives. This is not the reason for rejection.",
+    "issues": [
+      "The signal cannot identify sell-side pressure or a price concession, yet those are necessary links in the stated rebound mechanism."
+    ]
+  },
+  "diagnosis": "unsound_thesis",
+  "budget_spent": {
+    "tokens": 12307,
+    "tool_calls": 0,
+    "seconds": 30.1
+  }
+}

@@ -1,0 +1,98 @@
+# Alpha research lab: evaluation protocol v0.3 = v0.2 (5-day horizon, overlapping book) + free public market/macro/ETF/sector
+# features (alpha_lab/extdata.py, system revision #11). Gate values carried over from v0.2 and kept after the v0.3 placebo calibration
+# (docs/STAGE5B_CALIBRATION.md: 3/300 random expressions pass dev, 0 pass validation). FROZEN 2026-10-25.
+# Earlier header (v0.2):
+# Same data, universe, splits, costs and gate VALUES as v0.1. FROZEN 2026-10-25 by the user after placebo calibration
+# (docs/STAGE4_CALIBRATION.md), before any real idea was scored under v0.2. Changing a gate now = protocol v0.3.
+# Everything here must be decided BEFORE looking at results. Changing it creates a new protocol version.
+protocol_version: "0.3"
+
+scope:
+  universe:
+    source: sp500_current_constituents_wikipedia   # LIMITATION: survivorship bias (today's survivors only)
+    size: 300                  # top-N by trailing median dollar volume, recomputed every day (point-in-time liquidity rank)
+    lookback_days: 60
+    min_history_days: 252
+    min_price: 5.0
+  horizon_days: 5
+  timing:
+    features_observed: "close of day t (all fields, incl. open of t, are known at close of t)"
+    execution: "open of day t+1"
+    label: open_to_open          # v0.2: IC label = open(t+1) -> open(t+6) (5 days); P&L uses daily open-to-open returns of the overlapping book
+  signal_orientation: "higher score = expected higher relative return (sign flips are new candidates)"
+
+data:
+  extended: true                 # load data/cache/ext_series.parquet (run fetch-ext first)
+  start: "2012-01-01"
+  end: null                      # null = today
+  cache_dir: data/cache
+
+splits:                          # chronological; label horizon crosses boundaries -> purge gap
+  dev:        ["2013-01-01", "2018-12-31"]
+  validation: ["2019-01-01", "2021-12-31"]
+  holdout:    ["2022-01-01", "2099-12-31"]   # never loaded by the research loop
+  purge_days: 10                 # label spans 6 trading days
+
+portfolio:
+  construction: "rank-based, dollar-neutral; OVERLAPPING book: each day 1/5 re-formed from that day's score, each tranche held 5 days"
+  min_names_per_day: 50
+  buckets: 5
+
+costs:
+  one_way_bps: 5.0               # assumption for liquid large caps (spread+slippage+commission); NOT calibrated
+  sensitivity_bps: [0.0, 2.5, 5.0, 10.0]
+
+stats:
+  nw_lag: 10                     # Newey-West lag for IC t-stat (5-day labels overlap)
+  bootstrap_block: 20
+  bootstrap_n: 500
+
+# PLACEHOLDER gates: justify/calibrate with `python -m alpha_lab.cli calibrate` (placebo distribution) before trusting.
+gates:
+  dev:
+    min_coverage: 0.80           # fraction of universe-days with a valid score
+    min_mean_ic: 0.0             # strictly >
+    min_ic_tstat_nw: 2.33
+    min_net_sharpe: 0.0          # strictly >
+    max_mean_daily_turnover: 1.5 # sum|dw| per day (max 2.0)
+    max_complexity_nodes: 200
+    max_plausible_ic: 0.08         # daily rank IC this high for liquid large caps => suspect leakage, quarantine
+    max_plausible_net_sharpe: 6.0
+  validation:
+    min_mean_ic: 0.0
+    min_ic_tstat_nw: 1.28
+    min_net_sharpe: 0.0
+  near_duplicate_rank_corr: 0.95
+
+budgets:
+  max_new_ideas: 8
+  max_revisions_per_lineage: 1
+  max_repairs_per_candidate: 2
+  max_total_tokens: 400000
+  max_tool_calls: 300
+  max_runtime_minutes: 60
+  max_validation_accesses: 6
+  sandbox_timeout_sec: 120
+
+llm:
+  provider: openai
+  model_default: null            # null -> env OPENAI_MODEL, else gpt-5-mini (verify with check-openai)
+  critic_thesis_prompt: v2        # v1 over-rejected in real_a (see docs/SYSTEM_REVISIONS.md #1)
+  max_output_tokens: 16000     # reasoning models spend part of this on hidden reasoning
+  simple_code_hint: true          # system revision #8: tell the implementer the REAL AST-node limit, read from gates.dev.max_complexity_nodes (200 since revision #19)
+  repair_empty_output: true       # system revision #10: an (almost) empty output (<10% coverage) is repaired like a code bug (gates unchanged)
+  critic_sees_ops: true           # system revision #12: the thesis critic sees the operator list (judges feasibility correctly)
+  thesis_fix: true                # system revision #13: a rejection only for inverted direction / formula mismatch gets ONE fix
+
+provenance:                      # recorded in every run manifest; edit if data handling changes
+  source: "Yahoo Finance via yfinance (free, unofficial); daily OHLCV"
+  adjustment: "open/high/low/close scaled by Adj Close / Close factor (split+dividend adjusted); raw close kept separately"
+  universe: "today's S&P 500 constituents (Wikipedia); research universe = top-N by trailing 60d median dollar volume, point-in-time"
+  known_limitations: "survivorship bias (delisted names absent); current GICS sectors applied to history; no borrow costs; costs are an assumption"
+
+human_review:
+  require_approval_before_validation: false   # true (or `run --human-gate`) => dev-passers wait for `approve` before a validation access is spent
+
+memory:
+  include_other_protocols: true   # cross-run memory also lists v0.1 ideas, labelled as a different protocol
+  same_as: ["0.2"]                 # v0.2 ideas (same horizon) count as the same research question for memory and novelty

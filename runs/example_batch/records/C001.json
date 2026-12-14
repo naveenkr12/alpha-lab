@@ -1,0 +1,65 @@
+{
+  "id": "C001",
+  "parent_id": null,
+  "status": "rejected_thesis",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [],
+  "detected_issues": [],
+  "sketch": {
+    "id": "B001.S02",
+    "name": "Intraday Directional Efficiency",
+    "family": "momentum",
+    "screen": {
+      "novelty": 3,
+      "soundness": 3,
+      "feasibility": 5,
+      "cost_risk": 4,
+      "verdict": "keep",
+      "closest_prior_idea": "Smooth-Path Information Diffusion",
+      "reason": "Signed intraday return scaled by range is a simple directional-efficiency measure, distinct from multi-session path regularity, though still close to prior intraday continuation ideas. Daily signal turnover could make the edge costly.",
+      "score": 12.5
+    },
+    "why_new": "Closest to Smooth-Path Information Diffusion, which was never validly coded; this uses signed return per unit of range, rather than path regularity across sessions."
+  },
+  "thesis": {
+    "name": "Intraday Directional Efficiency",
+    "thesis": "A close-to-open? No: use the day-t close relative to its open, scaled by the full intraday high-low range. A positive return that accounts for a large share of the day\u2019s range may reflect steady informed execution and gradual information diffusion, whereas a similarly sized close-to-open move amid a much wider range may be noisier and less likely to continue. At close t, rank this measure cross-sectionally to predict open-to-open relative returns from t+1 to t+2.",
+    "counterparty_and_limits": "The counterparty is slow investors who discount steady, low-drama price moves or incorporate information gradually. Their delayed response could leave some continuation for the next session. The edge is limited by daily turnover, noisy one-day price measures, and trading costs; capacity is constrained because the strategy trades daily and the expected effect is modest.",
+    "direction_statement": "Higher scores indicate a positive intraday return that is large relative to the day\u2019s high-low range; negative returns receive negative scores, with larger-magnitude efficient directional moves more strongly penalized.",
+    "horizon_days": 1,
+    "stronger_where": "Expect the relation to be clearest on ordinary-range days when the intraday move is meaningful relative to the range, consistent with directional rather than highly erratic trading.",
+    "weaker_or_absent_where": "Expect little useful ranking when the intraday return is tiny, or when an unusually wide range makes the close-to-open direction a poor summary of the session. The mechanism should be absent if the move-to-range ratio does not distinguish informed continuation from noisy price movement.",
+    "falsified_if": "Efficient positive intraday moves do not outperform less efficient or negative moves in the next open-to-open return, especially on ordinary-range days, or the apparent gross relation is consistently erased by turnover costs.",
+    "expected_turnover": "medium",
+    "cost_sensitivity": "Meaningful: the score is refreshed daily, so rank changes create recurring trading costs at 5 bps one-way. The signal is viable only if its cross-sectional continuation is sufficient to offset that turnover.",
+    "known_effect": "Related to familiar short-horizon momentum and intraday continuation; the directional-efficiency scaling is a specific formulation, not a claim of a newly discovered effect.",
+    "formula_description": "At close t, compute f.intraday_ret / f.range_hl for each stock with valid inputs and positive range, then rank the values cross-sectionally. Higher ranks are favored. The ratio is small when the signed intraday move is small relative to the session range; no additional look-back or path-regularity measure is used.",
+    "features_needed": [
+      "f.intraday_ret",
+      "f.range_hl"
+    ],
+    "revision_of": "",
+    "revision_reason": ""
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "reject",
+    "mechanism_assessment": "The proposed direction is plausible as short-horizon intraday continuation. However, the ratio measures net close-to-open displacement relative to the session\u2019s high-low range; it does not establish steady or informed execution, so that mechanism is only indirectly proxied.",
+    "novelty_assessment": "Near-duplicate of prior intraday directional-continuation ideas, especially Compressed-Range Directional Release and Wide-Range Close-Pressure Continuation. Scaling signed intraday movement by the high-low range is not a substantively distinct mechanism; related smooth-path/intraday-pressure ideas have also been tried.",
+    "feasibility_assessment": "Implementable at close t using f.intraday_ret and f.range_hl, with positive-range and missing-value handling. It respects the stated trade and label timing.",
+    "cost_assessment": "Daily rank changes could create meaningful turnover; whether the signal survives 5 bps one-way costs is for the backtest to determine.",
+    "issues": [
+      "Rejecting for near-duplication, not because the proposed direction is impossible or the formula is infeasible."
+    ]
+  },
+  "diagnosis": "unsound_thesis",
+  "budget_spent": {
+    "tokens": 26927,
+    "tool_calls": 0,
+    "seconds": 91.8
+  }
+}

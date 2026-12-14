@@ -1,0 +1,204 @@
+{
+ "batch": 6,
+ "n_requested": 8,
+ "keep": 3,
+ "n_returned": 8,
+ "rule_dropped": [
+  {
+   "name": "Intraday-Range-Conditioned Close Recoil",
+   "family": "reversal",
+   "mechanism": "A large open-to-close move that occurs during an unusually wide session can reflect temporary one-sided execution and inventory transfer rather than information. The thesis is strongest after wide-range sessions, absent after quiet sessions, and falsified if the following return does not oppose the intraday move.",
+   "counterparty": "Urgent traders pay for immediacy and leave liquidity providers holding inventory that they may unwind; limits to arbitrage are the risk of mistaking genuine news for temporary pressure and the cost of daily turnover.",
+   "direction_statement": "Score the negative of the latest intraday return scaled by its high-low range, so large moves relative to the session range receive less weight; the proposed effect should be strongest on wide-range days.",
+   "features_needed": [
+    "f.intraday_ret",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest are Abnormal-Volume Intraday Pressure Reversal and Residualized Wick-Rejection Reversal; this uses range as a scale for the full open-to-close move, not abnormal volume or wick rejection, though the high-turnover cost risk is substantial.",
+   "formula": "-f.intraday_ret / f.range_hl",
+   "n_operations": 2,
+   "id": "B006.S02",
+   "rule_drop": "high expected turnover (cost risk)"
+  },
+  {
+   "name": "Open-to-Close Execution-Residual Reversal",
+   "family": "reversal",
+   "mechanism": "When the close-to-close move is largely generated during regular trading, it may include temporary execution pressure that is not fully resolved by the closing price; a later reversal would be strongest when overnight repricing is small. It should be absent when overnight information dominates, and falsified if the residual intraday move does not reverse.",
+   "counterparty": "Institutional traders with urgency incur temporary price impact that liquidity providers later unwind; the risk of genuine intraday information and daily trading costs limit arbitrage.",
+   "direction_statement": "Rank higher stocks whose latest close-to-close return is more attributable to the intraday component, with the score oriented to fade that component; do not trade the thesis when the overnight component dominates.",
+   "features_needed": [
+    "f.ret_1d",
+    "f.overnight_ret"
+   ],
+   "max_lookback_days": 1,
+   "expected_turnover": "high",
+   "why_new": "Closest are Intraday-Return Persistence Across Sessions and Gap-Orthogonalized Intraday Pressure Reversal; this explicitly isolates the intraday residual of close-to-close return and fades it, rather than extrapolating intraday returns, but its proximity and cost burden require particular scrutiny.",
+   "formula": "-(f.ret_1d - f.overnight_ret)",
+   "n_operations": 2,
+   "id": "B006.S08",
+   "rule_drop": "high expected turnover (cost risk)"
+  }
+ ],
+ "screened": [
+  {
+   "name": "Quiet-Open Price-Discovery Drift",
+   "family": "momentum",
+   "mechanism": "A persistent overnight repricing with little subsequent intraday reversal may indicate information incorporated at the open while constrained institutions continue executing afterward. The effect should be stronger when recent gaps are directionally consistent, absent when gaps are routinely reversed, and falsified if this conditional gap history does not predict next-day relative returns.",
+   "counterparty": "Dealers and liquidity providers may initially absorb informed overnight demand, while slower institutional execution extends the move; their inventory risk and execution schedules limit arbitrage. This is a distinct overnight-information mechanism, not a claim that all gaps continue.",
+   "direction_statement": "Rank higher stocks with positive recent average overnight returns; rank lower those with negative averages. Turnover should be medium, and the signal should be absent when overnight returns have no persistence.",
+   "features_needed": [
+    "f.overnight_ret"
+   ],
+   "max_lookback_days": 10,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Persistent Overnight Information Drift; this uses a short, deliberately smoothed average of the overnight component only, rather than general return drift, but remains a crowded family and merits testing only if it proves distinct.",
+   "formula": "mean(f.overnight_ret, 5)",
+   "n_operations": 1,
+   "id": "B006.S01",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Persistent Overnight Information Drift",
+    "reason": "A five-day average of overnight returns is essentially the prior overnight-drift mechanism, in a family with many tries and no dev pass.",
+    "score": 10.5
+   }
+  },
+  {
+   "name": "Stable-Range Demand-Insurance Premium",
+   "family": "risk_premium",
+   "mechanism": "Investors with short-horizon loss limits may overpay for stocks whose daily ranges have been unusually stable, creating a small relative-return premium for bearing that apparent calm\u2019s reversal risk. It should be stronger among stocks with persistently low range variation, absent when range stability is unrelated to investor demand, and falsified if stable-range stocks do not underperform.",
+   "counterparty": "Investors seeking smooth marks and constrained mandates accept lower expected returns for perceived safety; limits to arbitrage include the risk that calm regimes abruptly end and the difficulty of shorting perceived safe holdings.",
+   "direction_statement": "Score higher for stocks with greater trailing average intraday range, betting against the relative overpricing of stable-looking names; this is a risk-premium hypothesis, not a forecast that high-range stocks are absolutely safe.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "low",
+   "why_new": "Closest is Slow Cross-Sectional Low-Volatility Premium; this focuses on intraday range as perceived smoothness rather than return volatility, but the closely related low-volatility family has repeatedly disappointed and this is a distinct risk-pricing rationale, not a cosmetic retest.",
+   "formula": "mean(f.range_hl, 60)",
+   "n_operations": 1,
+   "id": "B006.S03",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Range-Based Volatility-Uncertainty Premium",
+    "reason": "The formula duplicates B006.S07 and is a close rewording of the prior range-based risk-premium idea.",
+    "score": 11.5
+   }
+  },
+  {
+   "name": "Quiet-Session Dealer-Capacity Premium",
+   "family": "illiquidity",
+   "mechanism": "A stock that repeatedly trades substantial dollar volume with small intraday ranges may have unusually resilient liquidity provision, making it less exposed to costly forced selling and more attractive to liquidity-demanding investors. The thesis should be stronger when high activity coexists with narrow ranges, absent when narrow ranges simply reflect inactivity, and falsified if this activity-per-range measure has no positive relative-return relation.",
+   "counterparty": "Investors needing immediacy pay a premium for resilient trading capacity, while dealers supplying it bear inventory and adverse-selection risk; capacity and the risk of hidden illiquidity constrain arbitrage.",
+   "direction_statement": "Rank higher stocks with higher trailing dollar volume per unit of intraday range. A longer lookback is intended to restrain turnover; the signal should not be interpreted as a generic illiquidity premium.",
+   "features_needed": [
+    "f.dollar_volume",
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "low",
+   "why_new": "Closest are Persistent Amihud Illiquidity Premium and Liquidity-Replenishment Fragility Premium; this targets apparent liquidity supply capacity (activity absorbed per range), not price impact or fragility, although it may still prove too close empirically.",
+   "formula": "mean(f.dollar_volume / f.range_hl, 20)",
+   "n_operations": 2,
+   "id": "B006.S04",
+   "screen": {
+    "novelty": 2,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Liquidity-Replenishment Fragility Premium",
+    "reason": "Activity absorbed per unit of range is a modest variation on prior liquidity-capacity/price-impact proxies in a crowded family.",
+    "score": 13.0
+   }
+  },
+  {
+   "name": "Repeated-Range-Expansion Continuation",
+   "family": "other",
+   "mechanism": "Several sessions of expanding intraday ranges can indicate that new information is broadening disagreement and drawing in slower investors, rather than a single temporary burst of pressure. It should be stronger when expansion persists across sessions, absent after an isolated range spike, and falsified if sustained expansion fails to precede relative continuation.",
+   "counterparty": "Slow-moving investors may update positions gradually while early informed traders retain exposure; arbitrage is limited by the risk that range expansion marks exhaustion and by the cost of frequent repositioning.",
+   "direction_statement": "Rank higher stocks whose current range exceeds their trailing typical range, with the intended interpretation being persistent price-discovery activity rather than a close-location signal.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest is Compressed-Range Directional Release; this hypothesizes continuation during persistent range expansion, not a breakout after compression, and is falsified if expansion mostly marks temporary exhaustion.",
+   "formula": "f.range_hl / mean(f.range_hl, 20)",
+   "n_operations": 2,
+   "id": "B006.S05",
+   "screen": {
+    "novelty": 3,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 4,
+    "verdict": "drop",
+    "closest_prior_idea": "Compressed-Range Directional Release",
+    "reason": "The expansion-versus-compression setup differs, but unsigned range expansion supplies no direction for the claimed continuation; it could equally reflect exhaustion.",
+    "score": 11.0
+   }
+  },
+  {
+   "name": "Price-Scale-Neutral Activity Persistence",
+   "family": "other",
+   "mechanism": "Persistent high dollar trading activity may reflect broad institutional attention that survives beyond a one-day volume burst, allowing gradual incorporation of information without requiring a directional volume proxy. It should be stronger when activity is sustained, absent for one-off spikes, and falsified if persistent relative activity has no next-day cross-sectional association.",
+   "counterparty": "Investors who react slowly to widely traded names may leave a temporary implementation shortfall for faster traders; limits to arbitrage are uncertainty about whether attention is informed and the turnover required to follow changing activity.",
+   "direction_statement": "Rank higher stocks with higher trailing mean dollar volume relative to their own trailing median, using a persistence measure rather than the sign of recent returns.",
+   "features_needed": [
+    "f.dollar_volume"
+   ],
+   "max_lookback_days": 20,
+   "expected_turnover": "medium",
+   "why_new": "Closest are Sustained Trading-Participation Expansion and Abnormal-Volume-Weighted One-Day Momentum; this tests persistence of activity alone and does not use contemporaneous return direction, though the earlier activity-only failure makes the thesis particularly tentative.",
+   "formula": "mean(f.dollar_volume, 20) / median(f.dollar_volume, 20)",
+   "n_operations": 3,
+   "id": "B006.S06",
+   "screen": {
+    "novelty": 2,
+    "soundness": 2,
+    "feasibility": 5,
+    "cost_risk": 3,
+    "verdict": "drop",
+    "closest_prior_idea": "Sustained Trading-Participation Expansion",
+    "reason": "This is close to previously tried activity-only signals. Mean-to-median dollar volume measures activity distribution, not whether attention carries positive or negative return information.",
+    "score": 10.5
+   }
+  },
+  {
+   "name": "High-Range Lottery-Insurance Mispricing",
+   "family": "low_vol_lottery",
+   "mechanism": "Investors may avoid stocks with frequent wide daily ranges because those names feel difficult to hold through losses, leaving a compensation premium for bearing their path risk. It should be stronger among persistently wide-range names, absent if range is fully diversified or already priced, and falsified if higher-range stocks do not outperform after costs.",
+   "counterparty": "Risk-averse investors and volatility-constrained mandates demand compensation to hold unstable names; arbitrage is limited by drawdown risk and constraints on holding volatile stocks.",
+   "direction_statement": "Rank higher stocks by trailing mean intraday range, interpreting the score as compensation for range risk rather than lottery appeal. This is expected to have low signal turnover but meaningful risk exposure.",
+   "features_needed": [
+    "f.range_hl"
+   ],
+   "max_lookback_days": 60,
+   "expected_turnover": "low",
+   "why_new": "Closest is Range-Based Volatility-Uncertainty Premium; this proposes a demand-driven compensation story for persistent range risk rather than uncertainty inferred from a short range shock, but the risk-premium family is crowded and prior evidence is discouraging.",
+   "formula": "mean(f.range_hl, 60)",
+   "n_operations": 1,
+   "id": "B006.S07",
+   "screen": {
+    "novelty": 1,
+    "soundness": 3,
+    "feasibility": 5,
+    "cost_risk": 2,
+    "verdict": "drop",
+    "closest_prior_idea": "Range-Based Volatility-Uncertainty Premium",
+    "reason": "The formula is identical to B006.S03 and closely repeats the earlier range-based risk-premium idea.",
+    "score": 11.5
+   }
+  }
+ ],
+ "kept": []
+}

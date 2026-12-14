@@ -1,0 +1,132 @@
+{
+  "id": "C003",
+  "parent_id": null,
+  "status": "invalid_code",
+  "protocol_version": "0.1",
+  "config_hash": "530ec904c20a",
+  "code_version": "996c3835db",
+  "llm": "openai",
+  "workflow": "multi_agent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank negative 20-day z-score of today's outside-range fraction times the 1-day close return.\"\"\"\n    priorhigh = ops.delay(f.high, 1)\n    priorlow = ops.delay(f.low, 1)\n    upper = (f.high + priorhigh - ops.abs(f.high - priorhigh)) / 2\n    lower = (f.low + priorlow + ops.abs(f.low - priorlow)) / 2\n    rawoverlap = upper - lower\n    overlap = (rawoverlap + ops.abs(rawoverlap)) / 2\n    unionhigh = (f.high + priorhigh + ops.abs(f.high - priorhigh)) / 2\n    unionlow = (f.low + priorlow - ops.abs(f.low - priorlow)) / 2\n    outside = (f.high - f.low - overlap) / (unionhigh - unionlow)\n    z = ops.ts_zscore(outside, 20)\n    return ops.cs_rank(-z * ops.ret(f.close, 1))",
+      "formula_explanation": "For each stock, compute the overlap length of today\u2019s and the prior session\u2019s high-low intervals, clipped at zero. Divide today\u2019s range width minus that overlap by the union width to get today\u2019s outside-range fraction. Take its trailing 20-observation time-series z-score, multiply by the negative of the 1-day close-to-close return, then cross-sectionally rank the result. Thus, unusually separated ranges paired with an up move score negatively, and those paired with a down move score positively.",
+      "normalization_and_missing_rules": "The outside-range fraction is normalized per stock with a trailing 20-observation z-score, then scores are ranked across stocks each day. No missing values are filled: missing current or prior OHLC data propagates through the range calculation; missing close data also propagates through the return. NaN scores are allowed.",
+      "ok": false,
+      "error_type": "ast_violation",
+      "failure_class": "coding_bug",
+      "error": "Too complex: 232 AST nodes > 150",
+      "runtime_sec": null,
+      "tokens": [
+        2266,
+        1661
+      ]
+    },
+    {
+      "attempt": 2,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank negative 20-day z-score of outside-range fraction times the 1-day close return.\"\"\"\n    ph = ops.delay(f.high, 1)\n    pl = ops.delay(f.low, 1)\n    w = f.high - f.low\n    pw = ph - pl\n    half = (w + pw) / 2\n    sep = ops.abs((f.high + f.low - ph - pl) / 2)\n    q = half - sep\n    overlap = (q + ops.abs(q)) / 2\n    outside = ops.safe_div(w - overlap, half + sep)\n    z = ops.ts_zscore(outside, 20)\n    return ops.cs_rank(-z * ops.ret(f.close, 1))",
+      "formula_explanation": "For each stock, let w be today\u2019s range width, pw the prior range width, half=(w+pw)/2, and sep the absolute distance between the two range midpoints. The overlap width is max(0, half-sep), and the union width is half+sep. Compute outside=(w-overlap)/(half+sep), take its trailing 20-session time-series z-score, multiply by the negative 1-day close-to-close return, then rank cross-sectionally. Higher scores predict relative reversal.",
+      "normalization_and_missing_rules": "The outside-range fraction is normalized by its trailing 20-session time-series z-score, and the final score is a daily cross-sectional percentile rank. No missing values are filled: missing current or prior high/low, or a missing close needed for the return, propagates to a missing score.",
+      "ok": false,
+      "error_type": "ast_violation",
+      "failure_class": "coding_bug",
+      "error": "Too complex: 174 AST nodes > 150",
+      "runtime_sec": null,
+      "tokens": [
+        2519,
+        2104
+      ]
+    },
+    {
+      "attempt": 3,
+      "code": "def compute_signal(f, ops):\n    \"\"\"Rank negative 20-day z-score of the outside-range fraction times the 1-day return.\"\"\"\n    ph = ops.delay(f.high, 1)\n    pl = ops.delay(f.low, 1)\n    w = f.high - f.low\n    half = (w + ph - pl) / 2\n    sep = ops.abs((f.high + f.low - ph - pl) / 2)\n    q = half - sep\n    outside = ops.safe_div(w - (q + ops.abs(q)) / 2, half + sep)\n    z = ops.ts_zscore(outside, 20)\n    return ops.cs_rank(-z * f.ret_1d)",
+      "formula_explanation": "For each stock, let w be today\u2019s high minus low, half be half the sum of today\u2019s and prior session\u2019s range widths, and sep be the absolute difference between their midpoints. The overlap length is (q + abs(q))/2, where q = half - sep; outside is (w - overlap) divided by half + sep, the union width. Apply a 20-day trailing time-series z-score to outside, multiply by the negative of today\u2019s close-to-close return, then cross-sectionally rank.",
+      "normalization_and_missing_rules": "Standardize the outside-range fraction using its own trailing 20-day mean and standard deviation, then rank across stocks for the day. No missing values are filled; current and prior OHLC and the return must be available for a usable score.",
+      "ok": false,
+      "error_type": "ast_violation",
+      "failure_class": "coding_bug",
+      "error": "Too complex: 158 AST nodes > 150",
+      "runtime_sec": null,
+      "tokens": [
+        2459,
+        2668
+      ]
+    }
+  ],
+  "detected_issues": [
+    {
+      "attempt": 1,
+      "class": "coding_bug",
+      "error_type": "ast_violation",
+      "detail": "Too complex: 232 AST nodes > 150"
+    },
+    {
+      "attempt": 2,
+      "class": "coding_bug",
+      "error_type": "ast_violation",
+      "detail": "Too complex: 174 AST nodes > 150"
+    },
+    {
+      "attempt": 3,
+      "class": "coding_bug",
+      "error_type": "ast_violation",
+      "detail": "Too complex: 158 AST nodes > 150"
+    }
+  ],
+  "sketch": {
+    "id": null,
+    "note": "every sketch of batch 3 was dropped; fell back to one free proposal"
+  },
+  "novelty_check": [
+    {
+      "proposed": "Cross-Sectional Dispersion-Innovation Exposure Premium",
+      "result": "repeat",
+      "matched": "Cross-Sectional Dispersion-Shock Downside Exposure Premium",
+      "matched_ref": "xmem_2:C008",
+      "jaccard": 0.571
+    },
+    {
+      "proposed": "Range-Overlap Compression Rebound",
+      "result": "novel"
+    }
+  ],
+  "thesis": {
+    "name": "Range-Overlap Compression Rebound",
+    "thesis": "When successive sessions\u2019 high-low ranges overlap unusually little, the stock has traversed new price territory rather than repeatedly trading within the same accepted range. A short-lived repricing or one-sided order-flow episode may then leave liquidity providers\u2019 inventories unbalanced; as that inventory is unwound and liquidity replenishes, the next open-to-open return should partially reverse the recent move. This is a conditional, short-horizon inventory hypothesis, not a general low-volatility or return-reversal claim.",
+    "counterparty_and_limits": "The other side is liquidity providers and short-horizon traders who absorb directional demand while prices move into non-overlapping territory; inventory and risk limits can make their unwind gradual. Arbitrage is limited by uncertainty about whether the range separation reflects durable information, overnight gap risk, and the cost of trading a daily signal. The proposed score uses no signed-volume inference and should be tested net of the stated trading costs.",
+    "direction_statement": "Score stocks with unusually low overlap between today\u2019s high-low range and the prior session\u2019s range negatively after an upward close-to-close move, and positively after a downward move; higher score therefore forecasts relative reversal. Use only sessions with valid OHLC data, and normalize the overlap statistic against each stock\u2019s recent history.",
+    "horizon_days": 1,
+    "stronger_where": "Expected to be stronger when the range separation follows an unusually large one-session move but the current session\u2019s range is not exceptionally wide, consistent with a temporary inventory shock rather than ongoing high-uncertainty repricing.",
+    "weaker_or_absent_where": "Expected to be weak or absent when the move is accompanied by persistently expanding ranges, when ranges substantially overlap, or when the price move is driven by durable information. It should also be weak for stocks with sparse or unreliable OHLC observations.",
+    "falsified_if": "The conditional reversal has no positive out-of-sample rank IC, is concentrated in a few years, or disappears after realistic turnover costs; persistent continuation following the same range-separation events would directly contradict the inventory-unwind thesis.",
+    "expected_turnover": "high",
+    "cost_sensitivity": "High: the signal is event-driven and may change sharply from day to day. Evaluate net returns after 5 bps one-way costs and reject it if the gross effect does not comfortably exceed turnover drag.",
+    "known_effect": "A novel conditional application of short-horizon inventory-driven reversal, not a claim of discovery. It is distinct from generic reversal or close-location pressure because the conditioning variable is the geometric overlap of adjacent sessions\u2019 full trading ranges.",
+    "formula_description": "For each stock, compute the fraction of today\u2019s high-low interval lying outside the prior session\u2019s high-low interval, scaled by the width of the union of the two intervals. Standardize this measure against its own trailing history. Multiply the standardized measure by the negative of today\u2019s close-to-close return, then cross-sectionally rank the result. Require valid current and prior-session OHLC; do not fill missing data.",
+    "features_needed": [
+      "f.high",
+      "f.low",
+      "f.close"
+    ],
+    "revision_of": "",
+    "revision_reason": ""
+  },
+  "origin": "llm_generated",
+  "thesis_review": {
+    "verdict": "approve",
+    "mechanism_assessment": "The proposed direction follows the stated inventory-unwind mechanism: after a directional move into a range with little overlap with the prior session, score the move for reversal. Range separation is a plausible, though imperfect, proxy for a one-sided episode; this remains a testable hypothesis, not evidence that inventories are actually unbalanced.",
+    "novelty_assessment": "Not an exact or near duplicate in the supplied memory. It is related to short-term reversal and prior range/pressure ideas, but uses adjacent-session range geometry as the conditioning variable rather than generic lagged returns, close location, or overnight gaps. The novelty claim is appropriately limited.",
+    "feasibility_assessment": "Implementable with f.high, f.low, and f.close available through close[t]. The score can use current and prior valid OHLC and trailing history without future information. The described negative-return interaction gives higher reversal scores after low-overlap upward moves and lower ones after downward moves.",
+    "cost_assessment": "High expected turnover and a one-day horizon make the stated 5 bps one-way cost a material concern. Evaluate net results as specified; this is a warning, not a thesis defect.",
+    "issues": [
+      "Range separation is only a proxy for liquidity-provider inventory imbalance and may also reflect durable information; test stability and net performance."
+    ]
+  },
+  "diagnosis": "coding_bug",
+  "budget_spent": {
+    "tokens": 55479,
+    "tool_calls": 3,
+    "seconds": 254.3
+  }
+}
