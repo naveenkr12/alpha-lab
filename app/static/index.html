@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha Lab Viewer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151a'/%3E%3Cpath d='M6 22 L12 14 L17 18 L26 8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // apply saved theme before first paint
+  try { var t = localStorage.getItem('alab-theme'); if (t) document.documentElement.setAttribute('data-theme', t);
+        if (localStorage.getItem('alab-present') === '1') document.documentElement.classList.add('present'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#/ideas"><b>Alpha Lab</b><span>agentic alpha research</span></a>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <div class="nav-tools">
+    <button class="tool" id="btn-present" aria-pressed="false" title="Larger type for the room (P)">Present</button>
+    <button class="tool" id="btn-theme" title="Switch light / dark">Theme</button>
+  </div>
+</header>
+<main class="page" id="main"><div class="loading">Loading the lab…</div></main>
+
+<button class="fab" id="fab" title="Add a note about what is on screen (N)"><span aria-hidden="true">✎</span> Add a note <span class="badge" id="fab-count" hidden>0</span></button>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Reviewer notes" aria-hidden="true"></aside>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="/js/core.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/notes.js"></script>
+<script src="/js/pages.js"></script>
+<script>App.start();</script>
+</body>
+</html>
