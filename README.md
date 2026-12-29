@@ -77,6 +77,8 @@ python -m alpha_lab.cli run --llm openai --model <model-name> --max-ideas 8
 Each run writes `runs/<run_id>/{report.md, summary.json, ledger.jsonl, records/*.json, code/*.py, manifest.json, llm_audit.jsonl}`.
 Failed candidates are never deleted, because failures are research data.
 
+To browse runs in a local web app, use `python3 app/server.py` (see [app/README.md](app/README.md)).
+
 **Example output:** [`runs/example_batch/`](runs/example_batch/) is a real 8-idea run (multi-agent, protocol v0.1) in which no candidate qualified. Start with its
 [`report.md`](runs/example_batch/report.md).
 
@@ -110,6 +112,7 @@ Failed candidates are never deleted, because failures are research data.
 alpha_lab/     core package (orchestrator, agents, prompts, LLM client, vetting, sandbox, backtest, stats, data, memory, dedup)
 config/        frozen evaluation protocols: config.yaml (v0.1) ... protocol_v05.yaml
 tests/         pytest suite (backtester correctness, vetting, orchestrator with mock LLM, memory, dedup, PIT universe)
+app/           local browser viewer and live-run console (python3 app/server.py)
 tools/         experiment scripts: replicates, scorecards, PIT comparison, re-scoring, decompositions
 docs/          design notes, scope and assumption register, evaluation results, system revision log, pre-registrations
 runs/example_batch/   one real example run

@@ -15,6 +15,7 @@ venv/
 data/cache/
 *.parquet
 logs/
+app/data/
 backup_*/
 _snapshots/
 runs/*
